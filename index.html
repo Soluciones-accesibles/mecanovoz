@@ -37,6 +37,9 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:"Segoe UI",system
 :focus-visible{outline:4px solid var(--focus);outline-offset:2px}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.5rem;padding:.5rem 1rem;background:var(--panel);border-bottom:2px solid var(--border)}
 header .marca{font-size:1.15rem;font-weight:700;margin:0}
+#estudiante{margin:0 0 0 auto;font-weight:600}
+#p-nuevo input{font:inherit;font-size:1.4rem;padding:.5rem .75rem;width:100%;max-width:30rem;border:3px solid var(--border);border-radius:10px;background:var(--panel);color:var(--fg)}
+#p-nuevo .acciones{margin-top:1rem}
 #menubar{list-style:none;display:flex;flex-wrap:wrap;margin:0;padding:0;gap:.2rem}
 #menubar>li{position:relative}
 #menubar button{font:inherit;color:inherit;background:transparent;border:2px solid transparent;border-radius:6px;padding:.3rem .75rem;cursor:pointer}
@@ -118,6 +121,7 @@ dialog ul{padding-left:1.2rem}
 <header>
   <p class="marca">Mecanovoz</p>
   <ul id="menubar" role="menubar" aria-label="Menú principal"></ul>
+  <p id="estudiante" aria-hidden="true"></p>
 </header>
 
 <main>
@@ -129,6 +133,22 @@ dialog ul{padding-left:1.2rem}
       <button data-accion="lecciones">Elegir una lección</button>
       <button data-accion="textoPropio">Practicar con mi propio texto</button>
       <button data-accion="ayuda">Ayuda y atajos de teclado</button>
+    </div>
+  </section>
+
+  <section id="p-perfiles" hidden>
+    <h2>¿Quién va a practicar?</h2>
+    <p>Cada estudiante tiene su propio avance guardado en esta computadora.</p>
+    <div class="lista" id="lista-perfiles"></div>
+  </section>
+
+  <section id="p-nuevo" hidden>
+    <h2>Nuevo estudiante</h2>
+    <p><label for="nombre-perfil">Escribe tu nombre y pulsa Enter:</label></p>
+    <input id="nombre-perfil" type="text" maxlength="40" autocomplete="off" spellcheck="false" aria-label="Tu nombre">
+    <div class="acciones">
+      <button class="boton" id="b-crear-perfil">Crear</button>
+      <button class="boton sec" id="b-cancelar-perfil">Cancelar</button>
     </div>
   </section>
 
@@ -197,9 +217,14 @@ const CONFIG_DEF = {
 const guardada = ALM.leer('tat.config', null);
 const primeraVez = guardada === null;
 const config = Object.assign({}, CONFIG_DEF, guardada || {});
-let progreso = ALM.leer('tat.progreso', {});
-function guardarConfig(){ ALM.guardar('tat.config', config); }
-function guardarProgreso(){ ALM.guardar('tat.progreso', progreso); }
+let progreso = {};
+// Estudiantes: cada uno con su progreso y su configuración en esta computadora
+let perfiles = ALM.leer('tat.perfiles', {lista:[], actual:null});
+if(!Array.isArray(perfiles.lista)) perfiles = {lista:[], actual:null};
+let perfil = null;
+function guardarPerfiles(){ ALM.guardar('tat.perfiles', perfiles); }
+function guardarConfig(){ ALM.guardar('tat.config', config); if(perfil) ALM.guardar('tat.config.' + perfil.id, config); }
+function guardarProgreso(){ if(perfil) ALM.guardar('tat.progreso.' + perfil.id, progreso); }
 
 // ---------- Distribuciones de teclado ----------
 const DIST = {
@@ -833,7 +858,8 @@ const MENUS = [
   { id:'m-lecciones', titulo:'Lecciones', items:() => [
       {t:'Inicio', a:'inicio'}, {t:'Todas las lecciones', a:'lecciones'}, {sep:true},
       ...LECCIONES.map(l => ({t:l.num + '. ' + l.titulo, a:'leccion', v:String(l.num)})),
-      {sep:true}, {t:'Practicar con mi propio texto…', a:'textoPropio'}, {t:'Borrar mi progreso', a:'borrarProgreso'} ]},
+      {sep:true}, {t:'Practicar con mi propio texto…', a:'textoPropio'}, {sep:true},
+      {t:'Cambiar de estudiante', a:'perfiles'}, {t:'Borrar mi progreso', a:'borrarProgreso'}, {t:'Eliminar al estudiante actual', a:'eliminarPerfil'} ]},
   { id:'m-ejercicio', titulo:'Ejercicio', items:() => [
       {t:'Comenzar o continuar', a:'comenzar', k:'Enter'}, {t:'Repetir la instrucción', a:'repetir', k:'F2'},
       {t:'Deletrear lo que sigue', a:'deletrear', k:'F3'}, {t:'Reiniciar el ejercicio', a:'reiniciar', k:'F4'},
@@ -985,6 +1011,7 @@ function etiquetaHablada(el){
   if(el.getAttribute('aria-haspopup')) txt += ', menú';
   const at = el.getAttribute('aria-keyshortcuts'); if(at) txt += ', ' + at.replace(/^F(\d+)$/, 'efe $1');
   if(el.tagName === 'TEXTAREA') txt += ', área de texto';
+  if(el.tagName === 'INPUT') txt += ', campo de texto' + (el.value ? ', contiene: ' + el.value : '');
   const cont = el.closest && el.closest('.lista,[role=menu]');
   if(cont){
     const its = [...cont.querySelectorAll('button')];
@@ -1004,11 +1031,12 @@ document.addEventListener('focusin', e => {
 // ---------- Pantallas ----------
 let pantalla = null;
 function mostrarPantalla(id){
-  ['inicio','lecciones','ejercicios','practica'].forEach(p => document.getElementById('p-' + p).hidden = p !== id);
+  ['perfiles','nuevo','inicio','lecciones','ejercicios','practica'].forEach(p => document.getElementById('p-' + p).hidden = p !== id);
   pantalla = id;
 }
 function enfocarPantalla(){
   if(pantalla === 'practica') document.getElementById('area').focus();
+  else if(pantalla === 'nuevo') document.getElementById('nombre-perfil').focus();
   else { const l = document.querySelector('#p-' + pantalla + ' .lista button'); if(l) l.focus(); }
 }
 function enfocarConIntro(intro, el){
@@ -1019,7 +1047,11 @@ function enfocarConIntro(intro, el){
 }
 function siguientePendiente(){ return TODOS.find(e => !(progreso[e.id] && progreso[e.id].completado)) || null; }
 function descripcionPantalla(){
-  if(pantalla === 'inicio') return 'Inicio de Mecanovoz. Usa las flechas arriba y abajo para elegir una opción y Enter para activarla. Pulsa Escape para ir al menú, o F1 para escuchar los atajos.';
+  if(pantalla === 'perfiles') return perfiles.lista.length
+    ? '¿Quién va a practicar? Elige tu nombre con las flechas arriba y abajo y pulsa Enter. Si es tu primera vez, elige Nuevo estudiante.'
+    : 'Para guardar tu avance, primero crea tu nombre de estudiante. Pulsa Enter en Nuevo estudiante.';
+  if(pantalla === 'nuevo') return 'Nuevo estudiante. Escribe tu nombre y pulsa Enter. Si te equivocas, borra con la tecla de retroceso.';
+  if(pantalla === 'inicio') return (perfil ? 'Hola, ' + perfil.nombre + '. ' : '') + 'Inicio de Mecanovoz. Usa las flechas arriba y abajo para elegir una opción y Enter para activarla. Pulsa Escape para ir al menú, o F1 para escuchar los atajos.';
   if(pantalla === 'lecciones') return 'Lista de lecciones. Elige una con las flechas y pulsa Enter.';
   if(pantalla === 'ejercicios' && leccionVista) return 'Lección ' + leccionVista.num + ': ' + leccionVista.titulo + '. ' + leccionVista.desc + ' Elige un ejercicio con las flechas y pulsa Enter.';
   return '';
@@ -1544,6 +1576,86 @@ function render(){
   resaltar();
 }
 
+
+// ---------- Estudiantes ----------
+function mostrarPerfiles(){
+  pausarReloj();
+  const cont = document.getElementById('lista-perfiles'); cont.innerHTML = '';
+  let enfocar = null;
+  perfiles.lista.forEach(p => {
+    const prog = ALM.leer('tat.progreso.' + p.id, {});
+    const hechos = Object.values(prog).filter(x => x && x.completado).length;
+    const b = document.createElement('button');
+    b.textContent = p.nombre + (hechos ? '. ' + hechos + (hechos === 1 ? ' ejercicio completado.' : ' ejercicios completados.') : '. Sin ejercicios todavía.');
+    b.addEventListener('click', () => elegirPerfil(p));
+    cont.appendChild(b);
+    if(p.id === perfiles.actual) enfocar = b;
+  });
+  const n = document.createElement('button'); n.className = 'volver'; n.textContent = 'Nuevo estudiante';
+  n.addEventListener('click', mostrarNuevoPerfil); cont.appendChild(n);
+  mostrarPantalla('perfiles');
+  enfocarConIntro(descripcionPantalla(), enfocar || cont.querySelector('button'));
+}
+const campoNombre = document.getElementById('nombre-perfil');
+let nombrePrevio = '';
+function mostrarNuevoPerfil(){
+  campoNombre.value = ''; nombrePrevio = '';
+  document.getElementById('b-cancelar-perfil').hidden = perfiles.lista.length === 0;
+  mostrarPantalla('nuevo');
+  enfocarConIntro(descripcionPantalla(), campoNombre);
+}
+// Eco de lo que se escribe en el nombre, con la voz de la aplicación
+campoNombre.addEventListener('input', () => {
+  const v = campoNombre.value;
+  if(config.salida === 'voz'){
+    if(v.length > nombrePrevio.length) hablar(nombreCar(v[v.length - 1]));
+    else if(v.length < nombrePrevio.length) hablar('Borrado: ' + nombreCar(nombrePrevio[nombrePrevio.length - 1]) + (v ? '' : '. El campo está vacío.'));
+  }
+  nombrePrevio = v;
+});
+campoNombre.addEventListener('keydown', e => {
+  if(e.key === 'Enter'){ e.preventDefault(); crearPerfil(); }
+  else if(e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); if(perfiles.lista.length) mostrarPerfiles(); else irAlMenu(); }
+});
+document.getElementById('b-crear-perfil').addEventListener('click', crearPerfil);
+document.getElementById('b-cancelar-perfil').addEventListener('click', mostrarPerfiles);
+function crearPerfil(){
+  const nombre = campoNombre.value.replace(/\s+/g, ' ').trim();
+  if(!nombre){ hablar('Escribe tu nombre primero.'); campoNombre.focus(); return; }
+  if(perfiles.lista.some(p => p.nombre.toLowerCase() === nombre.toLowerCase())){
+    hablar('Ya existe un estudiante llamado ' + nombre + '. Escribe otro nombre, o pulsa Escape y elige tu nombre en la lista.');
+    campoNombre.focus(); return;
+  }
+  const p = {id:Date.now().toString(36), nombre};
+  // El avance guardado antes de existir los estudiantes pasa al primero que se crea
+  const antiguo = ALM.leer('tat.progreso', null);
+  if(antiguo && !perfiles.lista.length){ ALM.guardar('tat.progreso.' + p.id, antiguo); try{ localStorage.removeItem('tat.progreso'); }catch(e){} }
+  perfiles.lista.push(p); guardarPerfiles();
+  elegirPerfil(p);
+}
+function elegirPerfil(p){
+  perfil = p; perfiles.actual = p.id; guardarPerfiles();
+  progreso = ALM.leer('tat.progreso.' + p.id, {});
+  const pc = ALM.leer('tat.config.' + p.id, null);
+  if(pc) Object.assign(config, CONFIG_DEF, pc);
+  aplicarConfig();
+  document.getElementById('estudiante').textContent = 'Estudiante: ' + p.nombre;
+  E.ej = null; E.estado = 'nada';
+  mostrarInicio();
+  if(config.salida === 'voz') iniciarPiper();
+}
+function eliminarPerfilActual(){
+  const p = perfil;
+  perfiles.lista = perfiles.lista.filter(x => x.id !== p.id);
+  if(perfiles.actual === p.id) perfiles.actual = null;
+  guardarPerfiles();
+  try{ localStorage.removeItem('tat.progreso.' + p.id); localStorage.removeItem('tat.config.' + p.id); }catch(e){}
+  perfil = null; progreso = {}; E.ej = null; E.estado = 'nada';
+  document.getElementById('estudiante').textContent = '';
+  hablar('Se eliminó a ' + p.nombre + '.');
+  setTimeout(mostrarPerfiles, 50);
+}
+
 // ---------- Ayuda y diálogos ----------
 const AYUDAS = {
   atajos:{ titulo:'Atajos de teclado', items:[
@@ -1638,10 +1750,17 @@ function actualizarTitulo(){
 }
 
 // ---------- Acciones ----------
-let confirmarBorrado = 0;
+let confirmarBorrado = 0, confirmarEliminar = 0;
 function ejecutar(acc, valor, desdeMenu){
   const volver = () => { if(desdeMenu) restaurarFoco(); };
+  const requiere = ['inicio','lecciones','leccion','continuar','textoPropio','comenzar','siguiente','anterior','reiniciar','borrarProgreso','eliminarPerfil'];
+  if(!perfil && requiere.includes(acc)){ mostrarPerfiles(); return; }
   switch(acc){
+    case 'perfiles': mostrarPerfiles(); break;
+    case 'eliminarPerfil':
+      if(Date.now() - confirmarEliminar < 8000){ confirmarEliminar = 0; eliminarPerfilActual(); }
+      else { confirmarEliminar = Date.now(); hablar('¿Seguro que quieres eliminar a ' + perfil.nombre + ' y todo su avance? Para confirmar, vuelve a elegir esta opción.'); volver(); }
+      break;
     case 'menu': irAlMenu(); break;
     case 'inicio': mostrarInicio(); break;
     case 'lecciones': mostrarLecciones(); break;
@@ -1649,7 +1768,7 @@ function ejecutar(acc, valor, desdeMenu){
     case 'continuar': continuarCurso(); break;
     case 'textoPropio': abrirTextoPropio(); break;
     case 'borrarProgreso':
-      if(Date.now() - confirmarBorrado < 8000){ progreso = {}; guardarProgreso(); confirmarBorrado = 0; hablar('Progreso borrado.'); }
+      if(Date.now() - confirmarBorrado < 8000){ progreso = {}; guardarProgreso(); confirmarBorrado = 0; hablar('Se borró el avance de ' + perfil.nombre + '.'); }
       else { confirmarBorrado = Date.now(); hablar('¿Seguro que quieres borrar tu progreso? Para confirmar, vuelve a elegir esta opción.'); }
       volver(); break;
     case 'comenzar':
@@ -1756,7 +1875,7 @@ function abrirApp(){
   document.getElementById('overlay').hidden = true;
   document.getElementById('app').inert = false;
   actualizarTitulo();
-  mostrarInicio();
+  mostrarPerfiles();
   if(config.salida === 'voz') iniciarPiper();
 }
 document.getElementById('b-empezar').addEventListener('click', empezar);
