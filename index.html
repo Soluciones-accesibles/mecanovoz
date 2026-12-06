@@ -438,7 +438,7 @@ function describirPalabra(tok){
 function hablarPalabra(tok){
   let t = describirPalabra(tok);
   const nuc = tok.replace(/^[¿¡("'«]+|[.,;:!?)"'»]+$/g, '');
-  if(config.deletrear && RE_LETRAS.test(nuc) && nuc.length > 1) t += '. ' + deletrear(nuc);
+  if(config.deletrear && RE_LETRAS.test(nuc) && nuc.length > 1) t += '. Se escribe: ' + deletrear(nuc) + '.';
   return t;
 }
 
@@ -782,7 +782,7 @@ function precalentar(){
     if(tipo === 'oraciones') add(L);
     new Set(L).forEach(c => add(comoSeEscribe(c)));
   }
-  ['Correcto.', 'Error.', 'Falta la tilde.', 'Debe ir en mayúscula.', 'Debe ir en minúscula.', 'Ejercicio terminado.'].forEach(add);
+  ['Correcto.', 'Error.', 'Falta la tilde.', 'Debe ir en mayúscula.', 'Debe ir en minúscula.', 'Ejercicio terminado.', 'Espacio.'].forEach(add);
   fr.forEach(f => generar(f, false));
 }
 // Reproducción
@@ -1166,7 +1166,7 @@ function cargarEjercicio(ej){
   Object.assign(E, {ej, estado:'intro', li:0, pos:0, errores:0, aciertos:0, tiempo:0, corriendo:false,
     deadPend:false, deadEsp:false, errPorCar:{}, oi:0, fallos:0, pistaVisible:false, explorados:0,
     ultimaTecla:'', avisos:{}, consejo:''});
-  E.lineas = ej.lineas || [];
+  E.lineas = (ej.lineas || []).map(l => (['palabras','oraciones'].includes(ej.tipo) && !l.endsWith(' ')) ? l + ' ' : l);
   mostrarPantalla('practica');
   const area = document.getElementById('area');
   area.setAttribute('aria-label', 'Práctica: ' + ej.titulo);
@@ -1179,6 +1179,7 @@ function textoIntro(){
   const ej = E.ej;
   let t = (ej.lec.num ? 'Lección ' + ej.lec.num + ', ejercicio ' + ej.num + ': ' : '') + ej.titulo + '. ' + ej.instr;
   if(ej.tilde) t += 'En tu teclado, la tecla de tilde está ' + D().vecinoTilde + ', y se pulsa con el meñique derecho. ';
+  if(['palabras','oraciones'].includes(ej.tipo)) t += ' Después de cada palabra, pulsa siempre la barra espaciadora, también al final de la línea.';
   return t + ' Pulsa Enter para comenzar.';
 }
 function comenzar(){
@@ -1208,6 +1209,7 @@ function anunciarActual(inicioLinea){
   else {
     const L = E.lineas[E.li];
     if(ej.tipo === 'teclas') t = promptTecla(L[E.pos]);
+    else if(L[E.pos] === ' ' && E.pos > 0 && L[E.pos - 1] !== ' ') t = 'Espacio.';
     else if(ej.tipo === 'palabras') t = hablarPalabra(palabraEn(L, E.pos));
     else if(ej.tipo === 'oraciones'){
       t = L;
@@ -1408,11 +1410,16 @@ function acierto(e, k){
   render();
   if(ej.tipo === 'teclas') anunciarActual(false);
   else if(L[E.pos] === ' ' && L[E.pos - 1] !== ' '){
-    const sig = palabraEn(L, E.pos);
-    if(ej.tipo === 'palabras') hablar((E.consejo ? E.consejo + ' ' : '') + hablarPalabra(sig));
-    else if(config.dictar) hablar((E.consejo ? E.consejo + ' ' : '') + describirPalabra(sig));
+    // Terminó una palabra: ahora va el espacio
+    const pre = E.consejo ? E.consejo + ' ' : ''; E.consejo = '';
+    if(ej.tipo === 'palabras') hablar(pre + 'Espacio.');
+    else if(pre) hablar(pre);
     else if(config.eco) hablar(nombreCar(k));
-    E.consejo = '';
+  } else if(k === ' ' && L[E.pos] !== ' '){
+    // Pulsó el espacio: se dicta la palabra siguiente
+    const sig = palabraEn(L, E.pos);
+    if(ej.tipo === 'palabras') hablar(hablarPalabra(sig));
+    else if(config.dictar) hablar(describirPalabra(sig));
   } else if(config.eco) hablar(nombreCar(k));
   else if(E.consejo){ hablar(E.consejo); E.consejo = ''; }
 }
