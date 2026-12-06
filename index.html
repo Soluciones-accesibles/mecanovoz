@@ -685,12 +685,15 @@ const Voz = {
     this.lista = speechSynthesis.getVoices().filter(v => /^es([-_]|$)/i.test(v.lang)).sort((a, b) => rank(a) - rank(b));
     this.actual = this.lista.find(v => v.voiceURI === config.vozURI) || this.lista[0] || null;
   },
-  hablar(texto, interrumpir){
+  hablar(texto, interrumpir, inmediato){
     estado(texto);
     if(config.salida === 'lector'){ anunciar(texto, interrumpir); return; }
     if(config.piper && Piper.estado === 'listo'){
-      if(hayVoz && interrumpir) speechSynthesis.cancel();
-      hablarPiper(texto, interrumpir); return;
+      if(!inmediato || audioListo(texto)){
+        if(hayVoz && interrumpir) speechSynthesis.cancel();
+        hablarPiper(texto, interrumpir); return;
+      }
+      fragmentar(texto).forEach(f => generar(f, false));   // la próxima vez ya sonará con Piper
     }
     if(!hayVoz){ anunciar(texto, interrumpir); return; }
     if(interrumpir){ speechSynthesis.cancel(); callarPiper(); }
@@ -734,6 +737,7 @@ async function iniciarPiper(){
     Piper.estado = 'listo';
     estadoPiper('Voz de alta calidad activa.');
     if(config.salida === 'voz') hablar(guardada ? 'Voz lista.' : 'La voz de mejor calidad ya está lista.', {interrumpir:false});
+    precalentarGeneral();
     if(E.ej) precalentar();
   }catch(e){
     console.warn('Mecanovoz: no se pudo cargar Piper', e);
@@ -774,16 +778,18 @@ const IDB = {
 function fragmentar(t){ return String(t).split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean); }
 const memo = new Map();
 let colaGen = [], genOcupado = false;
-function generar(t, prio){
+function generar(t, prio, grupo){
   const m = memo.get(t);
   if(m){
     if(prio && m.item && !m.item.inicio){ colaGen = colaGen.filter(i => i !== m.item); m.item.prio = true; colaGen.unshift(m.item); }
     return m.promesa;
   }
   let item;
-  const promesa = new Promise((res, rej) => { item = {t, res, rej, prio, inicio:false}; });
+  const promesa = new Promise((res, rej) => { item = {t, res, rej, prio, grupo, inicio:false}; });
   memo.set(t, {promesa, item});
-  if(prio) colaGen.unshift(item); else colaGen.push(item);
+  if(prio) colaGen.unshift(item);
+  else if(grupo === 'ej'){ let i = 0; while(i < colaGen.length && (colaGen[i].prio || colaGen[i].grupo === 'ej')) i++; colaGen.splice(i, 0, item); }
+  else colaGen.push(item);
   bombear();
   return promesa;
 }
@@ -795,14 +801,27 @@ async function bombear(){
     try{
       let blob = await IDB.leer(it.t);
       if(!blob){ blob = await Piper.sesion.predict(it.t); if(it.t.length <= 200) IDB.guardar(it.t, blob); }
-      it.res(URL.createObjectURL(blob));
-      const m = memo.get(it.t); if(m) m.item = null;
+      const url = URL.createObjectURL(blob);
+      it.res(url);
+      const m = memo.get(it.t); if(m){ m.item = null; m.url = url; }
     }catch(e){ memo.delete(it.t); it.rej(e); }
   }
   genOcupado = false;
 }
 function limpiarFondo(){
-  colaGen = colaGen.filter(it => { if(it.prio) return true; memo.delete(it.t); return false; });
+  colaGen = colaGen.filter(it => { if(it.prio || it.grupo !== 'ej') return true; memo.delete(it.t); return false; });
+}
+// Prepara letras, números, signos, menús y pantallas, para que suenen al instante
+function precalentarGeneral(){
+  const fr = new Set();
+  const add = t => fragmentar(t).forEach(f => fr.add(f));
+  ['Borrado.', 'El campo está vacío.', 'Barra de menús.'].forEach(add);
+  const letras = 'abcdefghijklmnñopqrstuvwxyzáéíóúü';
+  [...letras, ...letras.toUpperCase(), ...'0123456789', ...Object.keys(NOMBRES_SIGNOS)].forEach(c => add(nombreCar(c)));
+  barra.querySelectorAll('[role^=menuitem]').forEach(el => add(etiquetaHablada(el)));
+  document.querySelectorAll('.lista button').forEach(el => add(etiquetaHablada(el)));
+  ['perfiles','nuevo','inicio','lecciones'].forEach(p => { const prev = pantalla; pantalla = p; add(descripcionPantalla()); pantalla = prev; });
+  fr.forEach(f => generar(f, false));
 }
 // Prepara de antemano todo lo que dirá el ejercicio actual
 function precalentar(){
@@ -819,7 +838,7 @@ function precalentar(){
     new Set(L).forEach(c => add(comoSeEscribe(c)));
   }
   ['Correcto.', 'Error.', 'Falta la tilde.', 'Debe ir en mayúscula.', 'Debe ir en minúscula.', 'Ejercicio terminado.', 'Espacio.'].forEach(add);
-  fr.forEach(f => generar(f, false));
+  fr.forEach(f => generar(f, false, 'ej'));
 }
 // Reproducción
 const audioPiper = new Audio();
@@ -854,7 +873,8 @@ async function siguienteAudio(){
   audioPiper.play().catch(() => { if(item.tk === tokenPiper) siguienteAudio(); });
 }
 
-function hablar(t, opt){ if(!t) return; Voz.hablar(t, !(opt && opt.interrumpir === false)); }
+function hablar(t, opt){ if(!t) return; Voz.hablar(t, !(opt && opt.interrumpir === false), !!(opt && opt.inmediato)); }
+function audioListo(t){ return fragmentar(t).every(f => { const m = memo.get(f); return !!(m && m.url); }); }
 function estado(t){ document.getElementById('barra-estado').textContent = t; }
 
 // ---------- Menú ----------
@@ -1612,8 +1632,8 @@ function mostrarNuevoPerfil(){
 campoNombre.addEventListener('input', () => {
   const v = campoNombre.value;
   if(config.salida === 'voz'){
-    if(v.length > nombrePrevio.length) hablar(nombreCar(v[v.length - 1]));
-    else if(v.length < nombrePrevio.length) hablar('Borrado: ' + nombreCar(nombrePrevio[nombrePrevio.length - 1]) + (v ? '' : '. El campo está vacío.'));
+    if(v.length > nombrePrevio.length) hablar(nombreCar(v[v.length - 1]), {inmediato:true});
+    else if(v.length < nombrePrevio.length) hablar('Borrado. ' + nombreCar(nombrePrevio[nombrePrevio.length - 1]) + (v ? '' : '. El campo está vacío.'), {inmediato:true});
   }
   nombrePrevio = v;
 });
