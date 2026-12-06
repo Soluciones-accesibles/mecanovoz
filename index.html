@@ -661,15 +661,19 @@ const SON = {
 // ---------- Voz y anuncios ----------
 const r1 = document.getElementById('anuncio1'), r2 = document.getElementById('anuncio2');
 let altReg = false, bufAnuncio = '', tAnuncio = null;
+// Con lector de pantalla: el mensaje se entrega al instante. Se alternan dos regiones
+// para que el lector anuncie también un mensaje repetido.
+function escribirRegion(t){
+  const r = altReg ? r1 : r2, otra = altReg ? r2 : r1;
+  altReg = !altReg;
+  otra.textContent = '';
+  r.textContent = t;
+}
 function anunciar(t, interrumpir){
-  bufAnuncio = interrumpir ? t : (bufAnuncio ? bufAnuncio + ' ' + t : t);
+  if(interrumpir){ clearTimeout(tAnuncio); bufAnuncio = ''; escribirRegion(t); return; }
+  bufAnuncio = bufAnuncio ? bufAnuncio + ' ' + t : t;
   clearTimeout(tAnuncio);
-  tAnuncio = setTimeout(() => {
-    const r = altReg ? r1 : r2; altReg = !altReg;
-    r1.textContent = ''; r2.textContent = '';
-    const txt = bufAnuncio; bufAnuncio = '';
-    setTimeout(() => { r.textContent = txt; }, 40);
-  }, 60);
+  tAnuncio = setTimeout(() => { const x = bufAnuncio; bufAnuncio = ''; escribirRegion(x); }, 30);
 }
 const hayVoz = 'speechSynthesis' in window;
 const Voz = {
