@@ -1,0 +1,1757 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bienvenida a Mecanovoz: pulsa cualquier tecla para comenzar</title>
+<style>
+:root{
+  --fs:1;
+  --bg:#f6f4ee; --fg:#141414; --panel:#ffffff; --border:#7d786c; --muted:#4a4a4a;
+  --accent:#0a58a8; --accent-fg:#ffffff; --ok:#1b7d34; --err:#b3261e;
+  --cur-bg:#ffd400; --cur-fg:#000000; --done:#6b6b6b; --focus:#e86a00;
+  --d0:#c62828; --d1:#ef6c00; --d2:#2e7d32; --d3:#1565c0; --d4:#6a1b9a; --d5:#00838f; --d6:#ad1457; --d7:#5d4037; --d8:#616161;
+}
+[data-tema="oscuro"]{
+  --bg:#121417; --fg:#f2f2f2; --panel:#1e2126; --border:#8a93a0; --muted:#c8c8c8;
+  --accent:#7cb8ff; --accent-fg:#000; --ok:#5cd17a; --err:#ff7b72;
+  --cur-bg:#ffd400; --cur-fg:#000; --done:#9a9a9a; --focus:#ffb020;
+  --d0:#ff6b6b; --d1:#ffa94d; --d2:#69db7c; --d3:#74c0fc; --d4:#da77f2; --d5:#3bc9db; --d6:#f783ac; --d7:#c9a27e; --d8:#adb5bd;
+}
+[data-tema="amarillo"]{
+  --bg:#000; --fg:#ffef00; --panel:#000; --border:#ffef00; --muted:#ffef00;
+  --accent:#ffef00; --accent-fg:#000; --ok:#00ff66; --err:#ff5050;
+  --cur-bg:#ffffff; --cur-fg:#000; --done:#b3a800; --focus:#ffffff;
+  --d0:#ffef00; --d1:#ffef00; --d2:#ffef00; --d3:#ffef00; --d4:#ffef00; --d5:#ffef00; --d6:#ffef00; --d7:#ffef00; --d8:#ffef00;
+}
+[data-tema="azul"]{
+  --bg:#00205b; --fg:#ffffff; --panel:#00205b; --border:#ffffff; --muted:#ffffff;
+  --accent:#ffffff; --accent-fg:#00205b; --ok:#7dff9e; --err:#ff9b9b;
+  --cur-bg:#ffd400; --cur-fg:#000; --done:#a9b8d6; --focus:#ffd400;
+  --d0:#fff; --d1:#fff; --d2:#fff; --d3:#fff; --d4:#fff; --d5:#fff; --d6:#fff; --d7:#fff; --d8:#fff;
+}
+*{box-sizing:border-box}
+html{font-size:calc(18px * var(--fs))}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;line-height:1.5}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus-visible{outline:4px solid var(--focus);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.5rem;padding:.5rem 1rem;background:var(--panel);border-bottom:2px solid var(--border)}
+header .marca{font-size:1.15rem;font-weight:700;margin:0}
+#menubar{list-style:none;display:flex;flex-wrap:wrap;margin:0;padding:0;gap:.2rem}
+#menubar>li{position:relative}
+#menubar button{font:inherit;color:inherit;background:transparent;border:2px solid transparent;border-radius:6px;padding:.3rem .75rem;cursor:pointer}
+#menubar>li>button:hover{border-color:var(--border)}
+#menubar>li>button[aria-expanded="true"]{background:var(--accent);color:var(--accent-fg)}
+[role="menu"]{position:absolute;left:0;top:100%;z-index:30;list-style:none;margin:.2rem 0 0;padding:.35rem;min-width:20rem;background:var(--panel);border:2px solid var(--border);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+[role="menu"][hidden]{display:none}
+[role="menu"] button{display:flex;justify-content:space-between;gap:1.5rem;width:100%;text-align:left}
+[role="menu"] button:hover,[role="menu"] button:focus{background:var(--accent);color:var(--accent-fg)}
+[role="menu"] .etq{padding-left:1.4em;position:relative}
+[aria-checked="true"] .etq::before{content:"✓";position:absolute;left:0}
+[role="separator"]{border-top:1px solid var(--border);margin:.3rem 0}
+kbd{font:inherit;opacity:.85}
+main{max-width:72rem;margin:0 auto;padding:1rem}
+h2{font-size:1.5rem;margin:.5rem 0 .75rem}
+.lista{display:flex;flex-direction:column;gap:.5rem;max-width:46rem;margin-top:1rem}
+.lista button{font:inherit;text-align:left;padding:.75rem 1rem;border:2px solid var(--border);border-radius:10px;background:var(--panel);color:var(--fg);cursor:pointer}
+.lista button:hover{border-color:var(--accent)}
+.lista button.hecho{border-left:10px solid var(--ok)}
+.lista button.volver{border-style:dashed}
+#area{border:3px solid var(--border);border-radius:14px;padding:1rem 1.25rem;background:var(--panel);min-height:15rem;cursor:text}
+#area:focus{outline:4px solid var(--focus);outline-offset:3px}
+#pr-titulo{margin:0;color:var(--muted);font-size:1rem}
+#pr-objetivo{font-size:2.4rem;font-family:Consolas,"Courier New",monospace;line-height:1.5;word-break:break-word;margin:.6rem 0;min-height:3.6rem}
+#pr-objetivo .grande{font-family:"Segoe UI",system-ui,sans-serif}
+#pr-objetivo .chico{font-size:1.1rem;font-family:"Segoe UI",system-ui,sans-serif;display:block;margin-top:.5rem}
+.c-hecho{color:var(--done)}
+.c-actual{background:var(--cur-bg);color:var(--cur-fg);border-radius:4px;box-shadow:0 0 0 2px var(--cur-fg)}
+.c-esp{display:inline-block;min-width:.6em}
+#pr-info,#pr-pista{margin:.3rem 0;font-size:1.1rem}
+#pr-pista{font-weight:600}
+#pr-resultado p{margin:.3rem 0;font-size:1.3rem}
+#teclado{margin-top:1rem;overflow-x:auto;padding-bottom:.5rem}
+.fila{display:flex;gap:.3rem;margin-bottom:.3rem;min-width:44rem}
+.tecla{flex:1 1 0;min-width:0;height:3.1rem;border:2px solid var(--border);border-bottom-width:7px;border-radius:7px;background:var(--panel);display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:.8rem;line-height:1.1;position:relative;user-select:none}
+.tecla .sup{font-size:.75em;opacity:.85}
+.tecla.vacia{visibility:hidden}
+.tecla[data-dedo="0"]{border-bottom-color:var(--d0)} .tecla[data-dedo="1"]{border-bottom-color:var(--d1)}
+.tecla[data-dedo="2"]{border-bottom-color:var(--d2)} .tecla[data-dedo="3"]{border-bottom-color:var(--d3)}
+.tecla[data-dedo="4"]{border-bottom-color:var(--d4)} .tecla[data-dedo="5"]{border-bottom-color:var(--d5)}
+.tecla[data-dedo="6"]{border-bottom-color:var(--d6)} .tecla[data-dedo="7"]{border-bottom-color:var(--d7)}
+.tecla[data-dedo="8"]{border-bottom-color:var(--d8)}
+.tecla.guia::after{content:"";position:absolute;bottom:.3rem;width:30%;height:3px;background:currentColor;border-radius:2px}
+.tecla.sig{background:var(--cur-bg);color:var(--cur-fg);font-weight:700}
+.tecla.ok{background:var(--ok);color:#000}
+.tecla.mal{background:var(--err);color:#000}
+#estado-piper{max-width:72rem;margin:-1.5rem auto 0;padding:0 1rem 2rem;color:var(--muted);font-size:.9rem}
+#barra-estado{max-width:72rem;margin:0 auto;padding:.5rem 1rem 2rem;color:var(--muted);font-size:1rem}
+#overlay{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:100;text-align:center;padding:1rem}
+#overlay[hidden]{display:none}
+#overlay h1{font-size:2.6rem;margin:.2rem 0}
+#overlay p{font-size:1.3rem;max-width:36rem;margin:.6rem auto}
+.boton{font:inherit;font-size:1.2rem;padding:.8rem 1.4rem;border-radius:10px;border:3px solid var(--accent);background:var(--accent);color:var(--accent-fg);cursor:pointer;margin:.4rem}
+.boton.sec{background:var(--panel);color:var(--fg)}
+dialog{background:var(--panel);color:var(--fg);border:3px solid var(--border);border-radius:12px;max-width:44rem;width:calc(100% - 2rem)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog textarea{width:100%;min-height:12rem;font:inherit;padding:.5rem;background:var(--bg);color:var(--fg);border:2px solid var(--border);border-radius:8px}
+dialog ul{padding-left:1.2rem}
+.oculto-teclado #teclado{display:none}
+</style>
+</head>
+<body>
+
+<div id="overlay">
+  <div id="ov-inicio">
+    <h1>Mecanovoz</h1>
+    <p>Mecanografía accesible y gratuita.</p>
+    <button class="boton" id="b-empezar" autofocus>Pulsa cualquier tecla para comenzar</button>
+  </div>
+  <div id="ov-modo" hidden>
+    <h1>¿Usas lector de pantalla?</h1>
+    <p>Si usas NVDA, JAWS, VoiceOver u otro lector, elige la primera opción. Si no, pulsa Enter para usar la voz de la aplicación.</p>
+    <button class="boton" id="b-modo-lector">Sí, usaré mi lector de pantalla (tecla L)</button>
+    <button class="boton sec" id="b-modo-voz">No, usar la voz de la aplicación (Enter)</button>
+  </div>
+</div>
+
+<div id="app">
+<header>
+  <p class="marca">Mecanovoz</p>
+  <ul id="menubar" role="menubar" aria-label="Menú principal"></ul>
+</header>
+
+<main>
+  <section id="p-inicio" hidden>
+    <h2>Bienvenida</h2>
+    <p>Aprende a escribir en el teclado sin mirar, paso a paso. Pulsa <kbd>Escape</kbd> para ir al menú y <kbd>F1</kbd> para escuchar los atajos.</p>
+    <div class="lista" id="lista-inicio">
+      <button data-accion="continuar" id="b-continuar">Continuar el curso</button>
+      <button data-accion="lecciones">Elegir una lección</button>
+      <button data-accion="textoPropio">Practicar con mi propio texto</button>
+      <button data-accion="ayuda">Ayuda y atajos de teclado</button>
+    </div>
+  </section>
+
+  <section id="p-lecciones" hidden>
+    <h2>Lecciones</h2>
+    <div class="lista" id="lista-lecciones"></div>
+  </section>
+
+  <section id="p-ejercicios" hidden>
+    <h2 id="ej-titulo"></h2>
+    <p id="ej-desc"></p>
+    <div class="lista" id="lista-ejercicios"></div>
+  </section>
+
+  <section id="p-practica" hidden>
+    <div id="area" tabindex="0" role="application" aria-label="Área de práctica" aria-describedby="ayuda-area">
+      <p id="pr-titulo" aria-hidden="true"></p>
+      <div id="pr-objetivo" aria-hidden="true"></div>
+      <p id="pr-info" aria-hidden="true"></p>
+      <p id="pr-pista" aria-hidden="true"></p>
+      <div id="pr-resultado" aria-hidden="true" hidden></div>
+    </div>
+    <div id="teclado" aria-hidden="true"></div>
+  </section>
+</main>
+<p id="barra-estado" aria-hidden="true"></p>
+<p id="estado-piper" aria-hidden="true"></p>
+</div>
+
+<p id="ayuda-area" class="sr-only">Escape: menú. F1: ayuda. F2: repetir. F3: deletrear lo que sigue.</p>
+<div class="sr-only" aria-live="assertive" id="anuncio1"></div>
+<div class="sr-only" aria-live="assertive" id="anuncio2"></div>
+
+<dialog id="dlg-ayuda" aria-labelledby="dlg-ayuda-t">
+  <h2 id="dlg-ayuda-t">Ayuda</h2>
+  <div id="dlg-ayuda-c"></div>
+  <button class="boton" id="dlg-ayuda-cerrar">Cerrar</button>
+</dialog>
+
+<dialog id="dlg-texto" aria-labelledby="dlg-texto-t">
+  <h2 id="dlg-texto-t">Practicar con mi propio texto</h2>
+  <p>Escribe o pega un texto. Luego pulsa Control más Enter, o el botón Practicar.</p>
+  <textarea id="txt-propio" aria-label="Texto para practicar"></textarea>
+  <div>
+    <button class="boton" id="b-texto-ok">Practicar</button>
+    <button class="boton sec" id="b-texto-no">Cancelar</button>
+  </div>
+</dialog>
+
+<script>
+'use strict';
+/* =========================================================
+   Mecanovoz – mecanografía accesible (versión de prueba)
+   ========================================================= */
+
+// ---------- Almacenamiento seguro ----------
+const ALM = {
+  leer(k, def){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; }catch(e){ return def; } },
+  guardar(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const CONFIG_DEF = {
+  salida:'voz', velocidad:1.1, vozURI:null, eco:false, dedo:true, deletrear:true,
+  dictar:true, sonidos:true, ayudaDetallada:true, tema:'claro', fs:1,
+  tecladoVisible:true, distribucion:'latam', autodetectar:true, piper:true
+};
+const guardada = ALM.leer('tat.config', null);
+const primeraVez = guardada === null;
+const config = Object.assign({}, CONFIG_DEF, guardada || {});
+let progreso = ALM.leer('tat.progreso', {});
+function guardarConfig(){ ALM.guardar('tat.config', config); }
+function guardarProgreso(){ ALM.guardar('tat.progreso', progreso); }
+
+// ---------- Distribuciones de teclado ----------
+const DIST = {
+  latam: {
+    nombre:'latinoamericana', tilde:'BracketLeft', vecinoTilde:'a la derecha de la pe',
+    arroba:'KeyQ', arrobaTexto:'mantén Alt Gr y pulsa la cu',
+    teclas:{
+      Backquote:['|','°','¬'], Digit1:['1','!'], Digit2:['2','"'], Digit3:['3','#'], Digit4:['4','$'],
+      Digit5:['5','%'], Digit6:['6','&'], Digit7:['7','/'], Digit8:['8','('], Digit9:['9',')'],
+      Digit0:['0','='], Minus:["'",'?','\\'], Equal:['¿','¡'],
+      BracketLeft:['´','¨'], BracketRight:['+','*','~'],
+      Semicolon:['ñ','Ñ'], Quote:['{','[','^'], Backslash:['}',']','`'],
+      IntlBackslash:['<','>'], Comma:[',',';'], Period:['.',':'], Slash:['-','_'],
+      KeyQ:[null,null,'@']
+    },
+    muertas:['BracketLeft:0','BracketLeft:1','Quote:2','Backslash:2'],
+    letras:{b:'be larga', v:'ve corta', w:'doble ve'}
+  },
+  es: {
+    nombre:'española', tilde:'Quote', vecinoTilde:'a la derecha de la eñe',
+    arroba:'Digit2', arrobaTexto:'mantén Alt Gr y pulsa el dos',
+    teclas:{
+      Backquote:['º','ª','\\'], Digit1:['1','!','|'], Digit2:['2','"','@'], Digit3:['3','·','#'],
+      Digit4:['4','$','~'], Digit5:['5','%','€'], Digit6:['6','&','¬'], Digit7:['7','/'],
+      Digit8:['8','('], Digit9:['9',')'], Digit0:['0','='], Minus:["'",'?'], Equal:['¡','¿'],
+      BracketLeft:['`','^','['], BracketRight:['+','*',']'],
+      Semicolon:['ñ','Ñ'], Quote:['´','¨','{'], Backslash:['ç','Ç','}'],
+      IntlBackslash:['<','>'], Comma:[',',';'], Period:['.',':'], Slash:['-','_'],
+      KeyE:[null,null,'€']
+    },
+    muertas:['BracketLeft:0','BracketLeft:1','Quote:0','Quote:1'],
+    letras:{b:'be', v:'uve', w:'uve doble'}
+  }
+};
+const D = () => DIST[config.distribucion];
+const LETRAS = 'abcdefghijklmnopqrstuvwxyz';
+
+function teclasDe(code){
+  let t = D().teclas[code] ? D().teclas[code].slice() : null;
+  if(/^Key[A-Z]$/.test(code)){
+    const l = code[3].toLowerCase();
+    t = t || [];
+    t[0] = l; t[1] = l.toUpperCase();
+  }
+  return t;
+}
+function esMuerta(code, nivel){ return D().muertas.includes(code + ':' + nivel); }
+
+let MAPA = {};
+function construirMapa(){
+  MAPA = {};
+  const codes = new Set([...Object.keys(D().teclas), ...LETRAS.split('').map(l => 'Key' + l.toUpperCase())]);
+  for(const code of codes){
+    const t = teclasDe(code); if(!t) continue;
+    [0,1,2].forEach(n => {
+      const ch = t[n];
+      if(!ch || esMuerta(code, n) || MAPA[ch]) return;
+      MAPA[ch] = [{code, shift:n === 1, altgr:n === 2}];
+    });
+  }
+  MAPA[' '] = [{code:'Space'}];
+  MAPA['\n'] = [{code:'Enter'}];
+  const td = D().tilde;
+  const ac = {'á':'a','é':'e','í':'i','ó':'o','ú':'u'};
+  for(const [c, v] of Object.entries(ac)){
+    MAPA[c] = [{code:td, muerta:'tilde'}, {code:'Key' + v.toUpperCase()}];
+    MAPA[c.toUpperCase()] = [{code:td, muerta:'tilde'}, {code:'Key' + v.toUpperCase(), shift:true}];
+  }
+  MAPA['ü'] = [{code:td, shift:true, muerta:'dieresis'}, {code:'KeyU'}];
+  MAPA['Ü'] = [{code:td, shift:true, muerta:'dieresis'}, {code:'KeyU', shift:true}];
+}
+
+// ---------- Dedos, filas y nombres ----------
+const DEDOS = ['meñique izquierdo','anular izquierdo','medio izquierdo','índice izquierdo','índice derecho','medio derecho','anular derecho','meñique derecho','pulgar'];
+const DEDO = {};
+[[0,['Backquote','Digit1','KeyQ','KeyA','KeyZ','IntlBackslash','Tab','CapsLock','ShiftLeft','ControlLeft']],
+ [1,['Digit2','KeyW','KeyS','KeyX']],
+ [2,['Digit3','KeyE','KeyD','KeyC']],
+ [3,['Digit4','Digit5','KeyR','KeyT','KeyF','KeyG','KeyV','KeyB']],
+ [4,['Digit6','Digit7','KeyY','KeyU','KeyH','KeyJ','KeyN','KeyM']],
+ [5,['Digit8','KeyI','KeyK','Comma']],
+ [6,['Digit9','KeyO','KeyL','Period']],
+ [7,['Digit0','Minus','Equal','KeyP','BracketLeft','BracketRight','Semicolon','Quote','Backslash','Slash','Enter','Backspace','ShiftRight','ControlRight']],
+ [8,['Space','AltLeft','AltRight']]
+].forEach(([d, cs]) => cs.forEach(c => DEDO[c] = d));
+
+const FILA = {};
+[['fila de números',['Backquote','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal','Backspace']],
+ ['fila superior',['Tab','KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight']],
+ ['fila central',['CapsLock','KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Backslash','Enter']],
+ ['fila inferior',['ShiftLeft','IntlBackslash','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash','ShiftRight']]
+].forEach(([f, cs]) => cs.forEach(c => FILA[c] = f));
+
+function shiftPara(code){ const d = DEDO[code]; return (d != null && d <= 3) ? 'ShiftRight' : 'ShiftLeft'; }
+
+const VECINOS = {
+  Backquote:'a la izquierda del uno', Minus:'a la derecha del cero', Equal:'dos teclas a la derecha del cero',
+  BracketLeft:'a la derecha de la pe', BracketRight:'dos teclas a la derecha de la pe',
+  Semicolon:'a la derecha de la ele', Quote:'a la derecha de la eñe', Backslash:'junto al Enter, en la fila central',
+  IntlBackslash:'a la izquierda de la zeta', Comma:'a la derecha de la eme', Period:'a la derecha de la coma',
+  Slash:'a la derecha del punto', Space:'abajo, en el centro', Enter:'a la derecha, al final de la fila central',
+  Backspace:'arriba a la derecha, al final de la fila de números', Tab:'a la izquierda de la cu',
+  CapsLock:'a la izquierda de la a', ShiftLeft:'abajo a la izquierda, junto a la tecla de menor que',
+  ShiftRight:'abajo a la derecha, después del guion', ControlLeft:'en la esquina inferior izquierda',
+  ControlRight:'abajo a la derecha', AltLeft:'a la izquierda de la barra espaciadora',
+  AltRight:'a la derecha de la barra espaciadora', MetaLeft:'abajo, entre Control y Alt', Escape:'en la esquina superior izquierda'
+};
+
+const NOMBRES_SIGNOS = {' ':'espacio','\n':'Enter','.':'punto',',':'coma',';':'punto y coma',':':'dos puntos','-':'guion','_':'guion bajo',
+  '¿':'abrir interrogación','?':'cerrar interrogación','¡':'abrir exclamación','!':'cerrar exclamación','"':'comillas',"'":'apóstrofo',
+  '(':'abrir paréntesis',')':'cerrar paréntesis','@':'arroba','/':'barra','\\':'barra invertida','|':'barra vertical','#':'numeral',
+  '$':'signo de dólar','%':'por ciento','&':'et','=':'igual','+':'más','*':'asterisco','<':'menor que','>':'mayor que',
+  '[':'abrir corchete',']':'cerrar corchete','{':'abrir llave','}':'cerrar llave','´':'tilde','`':'acento grave','^':'circunflejo',
+  '¨':'diéresis','~':'virgulilla','°':'grado','º':'ordinal masculino','ª':'ordinal femenino','¬':'signo de negación','·':'punto medio',
+  '€':'euro','ç':'ce cedilla','Ç':'ce cedilla mayúscula'};
+const DIGITOS = ['cero','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve'];
+const NOMBRES_LETRAS = {a:'a',b:'be',c:'ce',d:'de',e:'e',f:'efe',g:'ge',h:'hache',i:'i',j:'jota',k:'ka',l:'ele',m:'eme',n:'ene','ñ':'eñe',
+  o:'o',p:'pe',q:'cu',r:'erre',s:'ese',t:'te',u:'u',v:'uve',w:'uve doble',x:'equis',y:'ye',z:'zeta'};
+const NOMBRES_TECLAS = {Space:'barra espaciadora', Enter:'Enter', Backspace:'retroceso', Tab:'tabulador', CapsLock:'bloqueo de mayúsculas',
+  ShiftLeft:'Shift izquierdo', ShiftRight:'Shift derecho', ControlLeft:'Control izquierdo', ControlRight:'Control derecho',
+  AltLeft:'Alt', AltRight:'Alt Gr', MetaLeft:'tecla Windows', MetaRight:'tecla Windows derecha', ContextMenu:'tecla de menú contextual',
+  Escape:'Escape', ArrowUp:'flecha arriba', ArrowDown:'flecha abajo', ArrowLeft:'flecha izquierda', ArrowRight:'flecha derecha',
+  Home:'Inicio', End:'Fin', PageUp:'Retroceder página', PageDown:'Avanzar página', Insert:'Insertar', Delete:'Suprimir',
+  PrintScreen:'Imprimir pantalla', ScrollLock:'Bloqueo de desplazamiento', Pause:'Pausa', NumLock:'Bloqueo numérico',
+  NumpadEnter:'Enter del teclado numérico', NumpadAdd:'más del teclado numérico', NumpadSubtract:'menos del teclado numérico',
+  NumpadMultiply:'asterisco del teclado numérico', NumpadDivide:'barra del teclado numérico', NumpadDecimal:'punto del teclado numérico'};
+
+function quitarTilde(s){ return s.normalize('NFD').replace(/[\u0301\u0308]/g,'').normalize('NFC'); }
+function nombreLetra(l){ return D().letras[l] || NOMBRES_LETRAS[l]; }
+function nombreCar(ch){
+  if(ch == null) return '';
+  if(NOMBRES_SIGNOS[ch]) return NOMBRES_SIGNOS[ch];
+  if(/^[0-9]$/.test(ch)) return DIGITOS[+ch];
+  const min = ch.toLowerCase();
+  const base = quitarTilde(min);
+  let n = nombreLetra(base);
+  if(!n) return ch;
+  if(/[áéíóú]/.test(min)) n += ' con tilde';
+  else if(min === 'ü') n += ' con diéresis';
+  if(ch !== min) n += ' mayúscula';
+  return n;
+}
+function nombreTecla(code){
+  if(NOMBRES_TECLAS[code]) return NOMBRES_TECLAS[code];
+  if(/^F\d+$/.test(code)) return 'efe ' + code.slice(1);
+  if(code === D().tilde) return 'tecla de tilde';
+  if(/^Numpad\d$/.test(code)) return DIGITOS[+code.slice(6)] + ' del teclado numérico';
+  const t = teclasDe(code);
+  if(t && t[0]) return nombreCar(t[0]);
+  return code;
+}
+function ubicacion(code){
+  const partes = [];
+  if(VECINOS[code]) partes.push(VECINOS[code]);
+  else if(FILA[code]) partes.push(FILA[code]);
+  if(DEDO[code] != null) partes.push('se pulsa con el ' + DEDOS[DEDO[code]]);
+  if(code === 'KeyF' || code === 'KeyJ') partes.push('tiene un pequeño relieve');
+  return partes.join(', ');
+}
+function describirTecla(code){
+  const partes = [nombreTecla(code)];
+  const t = teclasDe(code);
+  if(t){
+    if(t[1] && !/^Key/.test(code)) partes.push('con Shift: ' + nombreCar(t[1]));
+    if(t[2]) partes.push('con Alt Gr: ' + nombreCar(t[2]));
+  }
+  if(FILA[code] && /^(Key|Digit)/.test(code)) partes.push(FILA[code]);
+  else if(VECINOS[code]) partes.push(VECINOS[code]);
+  if(DEDO[code] != null) partes.push(DEDOS[DEDO[code]]);
+  if(code === 'KeyF' || code === 'KeyJ') partes.push('tecla guía, tiene un relieve');
+  return partes.join('. ') + '.';
+}
+function textoPaso(p){
+  let pre;
+  if(p.altgr) pre = 'mantén Alt Gr y pulsa ';
+  else if(p.shift) pre = 'mantén Shift ' + (shiftPara(p.code) === 'ShiftRight' ? 'derecho' : 'izquierdo') + ' y pulsa ';
+  else pre = 'pulsa ';
+  let tecla;
+  if(p.muerta) tecla = 'la tecla de tilde, ' + D().vecinoTilde;
+  else if(/^Key/.test(p.code)) tecla = 'la ' + nombreLetra(p.code[3].toLowerCase());
+  else if(/^Digit/.test(p.code)) tecla = 'el ' + DIGITOS[+p.code[5]];
+  else if(p.code === 'Semicolon') tecla = 'la eñe';
+  else if(p.code === 'Space') tecla = 'la barra espaciadora';
+  else if(p.code === 'Enter') tecla = 'Enter';
+  else { const t = teclasDe(p.code); tecla = 'la tecla ' + nombreCar(t ? t[0] : '') + (VECINOS[p.code] ? ', ' + VECINOS[p.code] : ''); }
+  const d = DEDO[p.code];
+  const fila = (/^(Key|Digit)/.test(p.code) || p.code === 'Semicolon') ? ', ' + FILA[p.code] : '';
+  return pre + tecla + (d != null ? ', con el ' + DEDOS[d] : '') + fila;
+}
+function comoSeEscribe(ch){
+  const pasos = MAPA[ch];
+  const nom = nombreCar(ch);
+  if(!pasos) return nom + '.';
+  if(ch === ' ') return 'Espacio: barra espaciadora, con el pulgar.';
+  const tx = pasos.map(textoPaso);
+  if(pasos.length === 1) return cap(nom) + ': ' + tx[0] + '.';
+  return cap(nom) + ': primero ' + tx[0] + '; suelta, y luego ' + tx[1] + '.';
+}
+function pistaCorta(ch){
+  const p = MAPA[ch];
+  if(!p) return '';
+  if(p.length === 1 && !p[0].shift && !p[0].altgr){
+    const d = DEDO[p[0].code];
+    return (d != null ? DEDOS[d] : '') + (FILA[p[0].code] && /^(Key|Digit)|Semicolon/.test(p[0].code) ? ', ' + FILA[p[0].code] : '');
+  }
+  return comoSeEscribe(ch).replace(/^[^:]*:\s*/, '');
+}
+function cap(s){ return s ? s[0].toUpperCase() + s.slice(1) : s; }
+function deletrear(s){ return [...s].map(nombreCar).join(', '); }
+
+const RE_LETRAS = /^[a-záéíóúüñ]+$/i;
+function describirPalabra(tok){
+  if(/^\d+$/.test(tok)) return deletrear(tok);
+  const m = tok.match(/^([¿¡("'«]*)(.*?)([.,;:!?)"'»]*)$/);
+  const ini = m[1], nuc = m[2], fin = m[3];
+  const partes = [];
+  if(ini) partes.push(deletrear(ini));
+  if(nuc){
+    if(RE_LETRAS.test(nuc)){
+      partes.push(nuc.toLowerCase());
+      const notas = [];
+      if(nuc.length > 1 && nuc === nuc.toUpperCase()) notas.push('todo en mayúsculas');
+      else if(nuc[0] !== nuc[0].toLowerCase()) notas.push('con mayúscula inicial');
+      const acs = [...nuc].filter(c => /[áéíóú]/i.test(c));
+      if(acs.length) notas.push('tilde en la ' + nombreLetra(quitarTilde(acs[0].toLowerCase())));
+      if(/ü/i.test(nuc)) notas.push('diéresis en la u');
+      if(notas.length) partes.push(notas.join(', '));
+    } else {
+      const tramos = nuc.match(/[a-záéíóúüñ]+|\d+|[^a-záéíóúüñ\d]/gi) || [];
+      partes.push(tramos.map(t => RE_LETRAS.test(t) ? t.toLowerCase() : (/^\d+$/.test(t) ? deletrear(t) : nombreCar(t))).join(', '));
+    }
+  }
+  if(fin) partes.push(deletrear(fin));
+  return partes.join('; ');
+}
+function hablarPalabra(tok){
+  let t = describirPalabra(tok);
+  const nuc = tok.replace(/^[¿¡("'«]+|[.,;:!?)"'»]+$/g, '');
+  if(config.deletrear && RE_LETRAS.test(nuc) && nuc.length > 1) t += '. ' + deletrear(nuc);
+  return t;
+}
+
+// ---------- Lecciones ----------
+function dividirOraciones(t){
+  return t.replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+(?=[¿¡"(«A-ZÁÉÍÓÚÑ0-9])/).filter(Boolean);
+}
+function barajar(a){ a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+const LECCIONES = [
+ { titulo:'Reconocimiento del teclado',
+   desc:'Conoce dónde está cada tecla, en qué fila y con qué dedo se pulsa.',
+   ejercicios:[
+    { titulo:'Exploración libre', tipo:'explorar',
+      instr:'Pulsa cualquier tecla y escucharás su nombre, su fila y el dedo con que se pulsa. En este ejercicio no hay errores. Las teclas F1 a F9 y Escape funcionan como atajos de la aplicación. Cuando quieras pasar al siguiente ejercicio, pulsa F8.' },
+    { titulo:'Teclas guía y teclas principales', tipo:'buscar',
+      instr:'Busca las teclas que te indique. Si no la encuentras, pulsa F3 para recibir una pista.',
+      objetivos:() => ['KeyF','KeyJ','Space','Enter','Backspace','Tab','CapsLock','ShiftLeft','ShiftRight','Semicolon'].map(c => ({code:c})) },
+    { titulo:'La fila de números', tipo:'buscar',
+      instr:'La fila de números está arriba, encima de la fila superior. Busca los números que te indique. Pulsa F3 si necesitas una pista.',
+      objetivos:() => { const n = ['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0']; return n.concat(barajar(n).slice(0,5)).map(c => ({code:c})); } },
+    { titulo:'Teclas especiales del español', tipo:'buscar',
+      instr:'Ahora busca teclas muy importantes para escribir en español: la tilde, la eñe, los signos de interrogación y la arroba. Pulsa F3 si necesitas una pista.',
+      objetivos:() => [
+        {code:'TILDE', texto:'la tecla de la tilde'},
+        {code:'Semicolon', texto:'la eñe'},
+        {code:'Equal', texto:'la tecla de abrir interrogación y abrir exclamación'},
+        {code:'Minus', texto:'la tecla del apóstrofo y cerrar interrogación'},
+        {code:'Comma', texto:'la coma'}, {code:'Period', texto:'el punto'}, {code:'Slash', texto:'el guion'},
+        {code:'AltRight', texto:'la tecla Alt Gr'},
+        {code:'ARROBA', texto:'la tecla donde está la arroba'} ] }
+   ]},
+ { titulo:'Teclas guía y uso de los dedos',
+   desc:'Coloca las manos en la fila central y aprende qué dedo pulsa cada tecla.',
+   ejercicios:[
+    { titulo:'Posición de las manos', tipo:'teclas',
+      instr:'Coloca las manos sobre la fila central. Busca con los índices las teclas F y J: tienen un pequeño relieve. Los demás dedos descansan en las teclas de al lado: a, ese y de con la mano izquierda; ka, ele y eñe con la derecha. Los pulgares descansan sobre la barra espaciadora. Escribe lo que te dicte.',
+      lineas:['fff jjj fff jjj','fj fj jf jf','f j f j f j'] },
+    { titulo:'Mano izquierda', tipo:'teclas',
+      instr:'Mano izquierda: meñique en la a, anular en la ese, medio en la de e índice en la efe.',
+      lineas:['ddd fff ddd fff','sss ddd sss ddd','aaa sss aaa sss','asdf asdf fdsa fdsa'] },
+    { titulo:'Mano derecha', tipo:'teclas',
+      instr:'Mano derecha: índice en la jota, medio en la ka, anular en la ele y meñique en la eñe.',
+      lineas:['jjj kkk jjj kkk','kkk lll kkk lll','lll ñññ lll ñññ','jklñ jklñ ñlkj ñlkj'] },
+    { titulo:'Las dos manos', tipo:'teclas',
+      instr:'Combina las dos manos. Después de cada tecla, regresa siempre a las teclas guía.',
+      lineas:['asdf jklñ','fdsa ñlkj','af jñ sd kl','ad jl sf kñ'] },
+    { titulo:'La ge y la hache', tipo:'teclas',
+      instr:'La ge y la hache están en el centro de la fila. Se alcanzan estirando el índice: la ge con el índice izquierdo y la hache con el índice derecho. Luego el dedo vuelve a su tecla guía.',
+      lineas:['fgf jhj fgf jhj','ggg hhh gh hg','fg hj gf jh','asdfg hjklñ'] }
+   ]},
+ { titulo:'Palabras con la fila central',
+   desc:'Escribe tus primeras palabras usando solo la fila central.',
+   ejercicios:[
+    { titulo:'Palabras cortas', tipo:'palabras',
+      instr:'Te diré cada palabra y luego la deletrearé. Entre palabras, pulsa la barra espaciadora con el pulgar.',
+      lineas:['la las da ha','sal gas ala alas','ja jala hala da'] },
+    { titulo:'Palabras más largas', tipo:'palabras',
+      instr:'Escribe estas palabras. Recuerda volver a las teclas guía.',
+      lineas:['sala salas salsa','hada hadas gala galas','falda faldas faja fajas','saga daga dagas ñaña'] },
+    { titulo:'Pequeñas frases', tipo:'palabras',
+      instr:'Ahora escribe frases cortas con la fila central.',
+      lineas:['la sala','las hadas','la falda','la gala','las alas','la salsa','las fajas'] }
+   ]},
+ { titulo:'Fila superior y fila inferior',
+   desc:'Incorpora primero la fila superior y luego la inferior.',
+   ejercicios:[
+    { titulo:'Fila superior: mano izquierda', tipo:'teclas',
+      instr:'Cada dedo sube a la fila superior y vuelve a su tecla guía. El índice izquierdo alcanza la erre y la te.',
+      lineas:['fff rrr fr rf','fff ttt ft tf','ddd eee de ed','sss www sw ws','aaa qqq aq qa'] },
+    { titulo:'Fila superior: mano derecha', tipo:'teclas',
+      instr:'El índice derecho alcanza la u y la ye. El medio sube a la i, el anular a la o y el meñique a la pe.',
+      lineas:['jjj uuu ju uj','jjj yyy jy yj','kkk iii ki ik','lll ooo lo ol','ñññ ppp ñp pñ'] },
+    { titulo:'Palabras con la fila central y la superior', tipo:'palabras',
+      instr:'Escribe palabras que usan la fila central y la fila superior.',
+      lineas:['tela pera ropa','queso ruta rato','pato gato dedo','hoja oreja joya','fiesta puerta sopa','agua fruta tierra','papel regla salud'] },
+    { titulo:'Fila inferior', tipo:'teclas',
+      instr:'Ahora los dedos bajan a la fila inferior y vuelven a su tecla guía. Aquí también están la coma, el punto y el guion.',
+      lineas:['jjj mmm jm mj','jjj nnn jn nj','fff vvv fv vf','fff bbb fb bf','ddd ccc dc cd','sss xxx sx xs','aaa zzz az za','kkk ,,, k, ,k','lll ... l. .l','ñññ --- ñ- -ñ'] },
+    { titulo:'Palabras con las tres filas', tipo:'palabras',
+      instr:'Escribe palabras que usan las tres filas de letras.',
+      lineas:['mano casa mesa','boca nube cama','vaca taza zapato','banco ventana camino','cebolla comida examen','nariz zorro cabeza'] },
+    { titulo:'Repaso de las tres filas', tipo:'palabras',
+      instr:'Repaso con frases cortas que usan todo el teclado de letras.',
+      lineas:['mi casa','una mesa','la ventana','el camino','un zapato','la comida'] }
+   ]},
+ { titulo:'Vocales con tilde',
+   desc:'Aprende a usar la tecla de tilde para escribir á, é, í, ó, ú y la diéresis.',
+   ejercicios:[
+    { titulo:'La tecla de tilde', tipo:'teclas', tilde:true,
+      instr:'Para escribir una vocal con tilde, primero pulsa la tecla de tilde y suéltala; no se escucha ni se ve nada todavía. Luego pulsa la vocal. ',
+      lineas:['á á á','é é é','í í í','ó ó ó','ú ú ú','á é í ó ú'] },
+    { titulo:'Palabras agudas con tilde', tipo:'palabras',
+      instr:'Escribe palabras que llevan tilde en la última sílaba.',
+      lineas:['mamá papá sofá','café está más','jamás también camión','canción avión jardín'] },
+    { titulo:'Más palabras con tilde', tipo:'palabras',
+      instr:'Escribe palabras con tilde en otras sílabas.',
+      lineas:['árbol lápiz fácil','música número teléfono','día río país','maíz búho baúl'] },
+    { titulo:'La diéresis', tipo:'palabras',
+      instr:'La diéresis son los dos puntos sobre la u. Se escribe manteniendo Shift y pulsando la tecla de tilde; luego, sin Shift, la u.',
+      lineas:['ü ü ü','pingüino cigüeña','vergüenza bilingüe','lingüística agüita'] }
+   ]},
+ { titulo:'Mayúsculas',
+   desc:'Escribe mayúsculas con la tecla Shift y con el bloqueo de mayúsculas.',
+   ejercicios:[
+    { titulo:'La tecla Shift', tipo:'teclas', consejoShift:true,
+      instr:'Para escribir una mayúscula, mantén pulsada la tecla Shift y pulsa la letra. Regla: si la letra es de la mano izquierda, usa el Shift derecho; si es de la mano derecha, usa el Shift izquierdo.',
+      lineas:['A S D F','J K L Ñ','Aa Ss Dd Ff','Jj Kk Ll Ññ'] },
+    { titulo:'Nombres propios', tipo:'palabras', consejoShift:true,
+      instr:'Los nombres de personas, ciudades y países empiezan con mayúscula. Para una mayúscula con tilde, primero pulsa la tecla de tilde y después Shift con la vocal.',
+      lineas:['Ana Luis Rosa','Pedro Juan Elena','Lima Cusco Puno','Perú Chile México','María José Ángel'] },
+    { titulo:'Bloqueo de mayúsculas', tipo:'palabras', bloqMayus:true,
+      instr:'Activa el bloqueo de mayúsculas con el meñique izquierdo; la tecla está a la izquierda de la a. Todo lo que escribas saldrá en mayúsculas. Al terminar, desactívalo pulsándolo otra vez.',
+      lineas:['LIMA PERÚ','CERCIL','AVISO IMPORTANTE','ENTRADA SALIDA'] }
+   ]},
+ { titulo:'Números y signos',
+   desc:'Usa la fila de números, los signos de puntuación y la arroba.',
+   ejercicios:[
+    { titulo:'Los números', tipo:'palabras',
+      instr:'Escribe los números con la fila de números. Te dictaré cada cifra.',
+      lineas:['1 2 3 4 5','6 7 8 9 0','10 20 30','15 48 92','2026 1985 300'] },
+    { titulo:'Puntuación', tipo:'palabras',
+      instr:'Practica la coma, el punto, el punto y coma, los dos puntos, el guion, los paréntesis y las comillas. El punto y coma y los dos puntos se escriben con Shift.',
+      lineas:['casa, mesa.','uno; dos.','hora: diez.','bien-mal','(nota)','"hola"'] },
+    { titulo:'Interrogación y exclamación', tipo:'palabras',
+      instr:'En español, las preguntas y exclamaciones llevan signo de apertura y de cierre.',
+      lineas:['¿Qué?','¿Cómo?','¡Hola!','¡Bien!','¿Dónde estás?','¡Qué alegría!'] },
+    { titulo:'La arroba y los correos', tipo:'palabras',
+      instr:'La arroba se escribe con la tecla Alt Gr, que está a la derecha de la barra espaciadora. Mantén Alt Gr y pulsa la tecla de la arroba.',
+      lineas:['@ @ @','ana@correo.pe','luis@gmail.com','maria.rosa@hotmail.com'] }
+   ]},
+ { titulo:'Oraciones cortas',
+   desc:'Escribe oraciones completas con mayúscula inicial y puntuación.',
+   ejercicios:[
+    { titulo:'Oraciones sencillas', tipo:'oraciones',
+      instr:'Escucharás la oración completa y luego cada palabra. Recuerda la mayúscula inicial y el punto final. Pulsa F3 si necesitas que te deletree.',
+      lineas:['Mi casa es grande.','El sol sale temprano.','Me gusta la música.','Lima es la capital del Perú.'] },
+    { titulo:'Preguntas y exclamaciones', tipo:'oraciones',
+      instr:'Escribe preguntas y exclamaciones con sus dos signos.',
+      lineas:['¿Cómo estás hoy?','¡Qué buen día!','¿Dónde vives?','¡Feliz cumpleaños!'] },
+    { titulo:'Oraciones con comas', tipo:'oraciones',
+      instr:'Ahora las oraciones tienen comas. Después de la coma va un espacio.',
+      lineas:['Compré pan, leche y queso.','Si llueve, llevaré paraguas.','Mañana iré al mercado.','Los niños juegan en el parque.'] }
+   ]},
+ { titulo:'Textos completos',
+   desc:'Escribe textos más largos con todo lo aprendido.',
+   ejercicios:[
+    { titulo:'Aprender mecanografía', tipo:'oraciones',
+      instr:'Escribe este texto oración por oración. Escucharás cada oración y luego cada palabra.',
+      lineas:dividirOraciones('Aprender mecanografía requiere paciencia y práctica diaria. Al principio, los dedos se mueven despacio y cometen errores. Con el tiempo, cada tecla encuentra su lugar en la memoria de las manos. Lo importante es volver siempre a las teclas guía: la F y la J.') },
+    { titulo:'Un concierto', tipo:'oraciones',
+      instr:'Este texto tiene números, mayúsculas y signos de interrogación.',
+      lineas:dividirOraciones('El sábado 14 de diciembre habrá un concierto en el auditorio. La orquesta tocará obras de Bach, Mozart y Chabuca Granda. Las entradas cuestan 25 soles y se venden desde las 9 de la mañana. ¿Te gustaría acompañarnos?') },
+    { titulo:'Una carta', tipo:'oraciones',
+      instr:'Escribe esta carta con todo lo que has aprendido, incluida la arroba.',
+      lineas:dividirOraciones('Querida Rosa: Espero que estés muy bien. Te escribo para contarte que ya aprendí a usar el teclado sin ayuda. Ahora puedo escribir correos, mensajes y hasta mis propios cuentos. Escríbeme a miguel.perez@correo.pe cuando puedas. Un abrazo, Miguel.') }
+   ]}
+];
+const TODOS = [];
+LECCIONES.forEach((l, i) => {
+  l.num = i + 1;
+  l.ejercicios.forEach((e, j) => { e.num = j + 1; e.id = l.num + '.' + e.num; e.lec = l; TODOS.push(e); });
+});
+
+// ---------- Sonidos ----------
+let actx = null;
+function tono(f, dur, tipo, vol, cuando){
+  if(!config.sonidos || !actx) return;
+  try{
+    const t0 = actx.currentTime + (cuando || 0);
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = tipo || 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.12, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + dur + 0.03);
+  }catch(e){}
+}
+const SON = {
+  tic(){ tono(1500, 0.03, 'sine', 0.04); },
+  muerta(){ tono(950, 0.04, 'sine', 0.05); },
+  error(){ tono(220, 0.12, 'square', 0.07); tono(170, 0.16, 'square', 0.07, 0.11); },
+  bien(){ tono(880, 0.12, 'sine', 0.1); },
+  linea(){ tono(784, 0.12, 'sine', 0.11); tono(1047, 0.2, 'sine', 0.11, 0.1); },
+  fin(){ [523, 659, 784, 1047].forEach((f, i) => tono(f, 0.25, 'sine', 0.12, i * 0.12)); }
+};
+
+// ---------- Voz y anuncios ----------
+const r1 = document.getElementById('anuncio1'), r2 = document.getElementById('anuncio2');
+let altReg = false, bufAnuncio = '', tAnuncio = null;
+function anunciar(t, interrumpir){
+  bufAnuncio = interrumpir ? t : (bufAnuncio ? bufAnuncio + ' ' + t : t);
+  clearTimeout(tAnuncio);
+  tAnuncio = setTimeout(() => {
+    const r = altReg ? r1 : r2; altReg = !altReg;
+    r1.textContent = ''; r2.textContent = '';
+    const txt = bufAnuncio; bufAnuncio = '';
+    setTimeout(() => { r.textContent = txt; }, 40);
+  }, 60);
+}
+const hayVoz = 'speechSynthesis' in window;
+const Voz = {
+  lista:[], actual:null,
+  cargar(){
+    if(!hayVoz) return;
+    const pref = ['es-PE','es-419','es-MX','es-US','es-CO','es-AR','es-CL','es-ES'];
+    const rank = v => { const i = pref.indexOf(v.lang.replace('_','-')); return i < 0 ? 50 : i; };
+    this.lista = speechSynthesis.getVoices().filter(v => /^es([-_]|$)/i.test(v.lang)).sort((a, b) => rank(a) - rank(b));
+    this.actual = this.lista.find(v => v.voiceURI === config.vozURI) || this.lista[0] || null;
+  },
+  hablar(texto, interrumpir){
+    estado(texto);
+    if(config.salida === 'lector'){ anunciar(texto, interrumpir); return; }
+    if(config.piper && Piper.estado === 'listo'){
+      if(hayVoz && interrumpir) speechSynthesis.cancel();
+      hablarPiper(texto, interrumpir); return;
+    }
+    if(!hayVoz){ anunciar(texto, interrumpir); return; }
+    if(interrumpir){ speechSynthesis.cancel(); callarPiper(); }
+    const u = new SpeechSynthesisUtterance(texto);
+    if(this.actual){ u.voice = this.actual; u.lang = this.actual.lang; } else u.lang = 'es-PE';
+    u.rate = config.velocidad;
+    speechSynthesis.speak(u);
+  },
+  callar(){ if(hayVoz) speechSynthesis.cancel(); callarPiper(); }
+};
+if(hayVoz){ Voz.cargar(); speechSynthesis.onvoiceschanged = () => Voz.cargar(); }
+
+// ---------- Voz de alta calidad: Piper dentro del navegador ----------
+// Se descarga la primera vez (desde internet) y queda guardada en el navegador.
+const PIPER_VOZ = 'es_MX-claude-high';
+const PIPER_URL = 'https://esm.sh/@mintplex-labs/piper-tts-web@1.0.4?deps=onnxruntime-web@1.18.0';
+const Piper = {estado:'apagado', sesion:null, mod:null, avance:0};
+function estadoPiper(t){ const el = document.getElementById('estado-piper'); if(el) el.textContent = t; }
+async function iniciarPiper(){
+  if(!config.piper || Piper.estado === 'cargando' || Piper.estado === 'listo') return;
+  Piper.estado = 'cargando';
+  estadoPiper('Preparando la voz de alta calidad…');
+  try{
+    const mod = await import(PIPER_URL);
+    Piper.mod = mod;
+    let guardada = false;
+    try{ guardada = (await mod.stored()).includes(PIPER_VOZ); }catch(e){}
+    if(!guardada && config.salida === 'voz'){
+      hablar('Estoy descargando una voz de mejor calidad. Puede tardar unos minutos. Mientras tanto, usaré la voz de la computadora.', {interrumpir:false});
+    }
+    let ultimo = -1;
+    Piper.sesion = await mod.TtsSession.create({
+      voiceId: PIPER_VOZ,
+      progress: p => {
+        if(!p || !p.total) return;
+        const pct = Math.floor(100 * p.loaded / p.total);
+        if(pct !== ultimo){ ultimo = pct; Piper.avance = pct; estadoPiper('Descargando la voz de alta calidad: ' + pct + ' %'); }
+      }
+    });
+    await Piper.sesion.predict('Hola.');          // prueba: si falla, se usa la voz del sistema
+    Piper.estado = 'listo';
+    estadoPiper('Voz de alta calidad activa.');
+    if(config.salida === 'voz') hablar(guardada ? 'Voz lista.' : 'La voz de mejor calidad ya está lista.', {interrumpir:false});
+    if(E.ej) precalentar();
+  }catch(e){
+    console.warn('Mecanovoz: no se pudo cargar Piper', e);
+    Piper.estado = 'error';
+    estadoPiper('No se pudo cargar la voz de alta calidad. Se usa la voz de la computadora.');
+  }
+}
+function textoEstadoPiper(){
+  if(!config.piper) return 'La voz de alta calidad está desactivada. Puedes activarla en este mismo menú.';
+  if(Piper.estado === 'listo') return 'La voz de alta calidad está activa.';
+  if(Piper.estado === 'cargando') return Piper.avance ? 'Descargando la voz de alta calidad: ' + Piper.avance + ' por ciento.' : 'Preparando la voz de alta calidad.';
+  if(Piper.estado === 'error') return 'No se pudo cargar la voz de alta calidad. Revisa la conexión a internet. Mientras tanto se usa la voz de la computadora.';
+  return 'La voz de alta calidad todavía no se ha cargado.';
+}
+
+// Caché de audios: en memoria y en el navegador (IndexedDB), para no generar dos veces la misma frase.
+const IDB = {
+  p:null,
+  abrir(){
+    if(!this.p) this.p = new Promise(res => {
+      try{
+        const r = indexedDB.open('tat-audio', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('a');
+        r.onsuccess = () => res(r.result); r.onerror = () => res(null);
+      }catch(e){ res(null); }
+    });
+    return this.p;
+  },
+  async leer(k){
+    const db = await this.abrir(); if(!db) return null;
+    return new Promise(res => { try{ const q = db.transaction('a').objectStore('a').get(PIPER_VOZ + '|' + k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }catch(e){ res(null); } });
+  },
+  async guardar(k, v){
+    const db = await this.abrir(); if(!db) return;
+    try{ db.transaction('a', 'readwrite').objectStore('a').put(v, PIPER_VOZ + '|' + k); }catch(e){}
+  }
+};
+function fragmentar(t){ return String(t).split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean); }
+const memo = new Map();
+let colaGen = [], genOcupado = false;
+function generar(t, prio){
+  const m = memo.get(t);
+  if(m){
+    if(prio && m.item && !m.item.inicio){ colaGen = colaGen.filter(i => i !== m.item); m.item.prio = true; colaGen.unshift(m.item); }
+    return m.promesa;
+  }
+  let item;
+  const promesa = new Promise((res, rej) => { item = {t, res, rej, prio, inicio:false}; });
+  memo.set(t, {promesa, item});
+  if(prio) colaGen.unshift(item); else colaGen.push(item);
+  bombear();
+  return promesa;
+}
+async function bombear(){
+  if(genOcupado) return;
+  genOcupado = true;
+  while(colaGen.length){
+    const it = colaGen.shift(); it.inicio = true;
+    try{
+      let blob = await IDB.leer(it.t);
+      if(!blob){ blob = await Piper.sesion.predict(it.t); if(it.t.length <= 200) IDB.guardar(it.t, blob); }
+      it.res(URL.createObjectURL(blob));
+      const m = memo.get(it.t); if(m) m.item = null;
+    }catch(e){ memo.delete(it.t); it.rej(e); }
+  }
+  genOcupado = false;
+}
+function limpiarFondo(){
+  colaGen = colaGen.filter(it => { if(it.prio) return true; memo.delete(it.t); return false; });
+}
+// Prepara de antemano todo lo que dirá el ejercicio actual
+function precalentar(){
+  if(!(config.piper && Piper.estado === 'listo' && config.salida === 'voz' && E.ej)) return;
+  limpiarFondo();
+  const fr = new Set();
+  const add = t => fragmentar(t).forEach(f => fr.add(f));
+  add(textoIntro());
+  const tipo = E.ej.tipo;
+  for(const L of E.lineas){
+    if(tipo === 'teclas') new Set(L).forEach(c => add(promptTecla(c)));
+    else L.split(' ').forEach(w => add(tipo === 'palabras' ? hablarPalabra(w) : describirPalabra(w)));
+    if(tipo === 'oraciones') add(L);
+    new Set(L).forEach(c => add(comoSeEscribe(c)));
+  }
+  ['Correcto.', 'Error.', 'Falta la tilde.', 'Debe ir en mayúscula.', 'Debe ir en minúscula.', 'Ejercicio terminado.'].forEach(add);
+  fr.forEach(f => generar(f, false));
+}
+// Reproducción
+const audioPiper = new Audio();
+let reproQ = [], reproduciendo = false, tokenPiper = 0;
+function callarPiper(){ tokenPiper++; reproQ = []; reproduciendo = false; try{ audioPiper.pause(); }catch(e){} }
+function hablarPiper(texto, interrumpir){
+  if(interrumpir) callarPiper();
+  const tk = tokenPiper;
+  fragmentar(texto).forEach(f => { const p = generar(f, true); p.catch(() => {}); reproQ.push({tk, f, p}); });
+  if(!reproduciendo) siguienteAudio();
+}
+function hablarSistema(t){
+  return new Promise(res => {
+    if(!hayVoz){ anunciar(t, false); res(); return; }
+    const u = new SpeechSynthesisUtterance(t);
+    if(Voz.actual){ u.voice = Voz.actual; u.lang = Voz.actual.lang; } else u.lang = 'es-PE';
+    u.rate = config.velocidad; u.onend = res; u.onerror = res;
+    speechSynthesis.speak(u);
+  });
+}
+async function siguienteAudio(){
+  const item = reproQ.shift();
+  if(!item){ reproduciendo = false; return; }
+  reproduciendo = true;
+  let url = null;
+  try{ url = await item.p; }catch(e){ url = null; }
+  if(item.tk !== tokenPiper) return;                 // se interrumpió mientras se generaba
+  if(!url){ await hablarSistema(item.f); if(item.tk === tokenPiper) siguienteAudio(); return; }
+  audioPiper.src = url;
+  audioPiper.playbackRate = config.velocidad;
+  audioPiper.onended = () => { if(item.tk === tokenPiper) siguienteAudio(); };
+  audioPiper.play().catch(() => { if(item.tk === tokenPiper) siguienteAudio(); });
+}
+
+function hablar(t, opt){ if(!t) return; Voz.hablar(t, !(opt && opt.interrumpir === false)); }
+function estado(t){ document.getElementById('barra-estado').textContent = t; }
+
+// ---------- Menú ----------
+const MENUS = [
+  { id:'m-lecciones', titulo:'Lecciones', items:() => [
+      {t:'Inicio', a:'inicio'}, {t:'Todas las lecciones', a:'lecciones'}, {sep:true},
+      ...LECCIONES.map(l => ({t:l.num + '. ' + l.titulo, a:'leccion', v:String(l.num)})),
+      {sep:true}, {t:'Practicar con mi propio texto…', a:'textoPropio'}, {t:'Borrar mi progreso', a:'borrarProgreso'} ]},
+  { id:'m-ejercicio', titulo:'Ejercicio', items:() => [
+      {t:'Comenzar o continuar', a:'comenzar', k:'Enter'}, {t:'Repetir la instrucción', a:'repetir', k:'F2'},
+      {t:'Deletrear lo que sigue', a:'deletrear', k:'F3'}, {t:'Reiniciar el ejercicio', a:'reiniciar', k:'F4'},
+      {t:'Ejercicio anterior', a:'anterior'}, {t:'Ejercicio siguiente', a:'siguiente', k:'F8'},
+      {t:'Estado del ejercicio', a:'estado', k:'F9'} ]},
+  { id:'m-voz', titulo:'Voz', items:() => [
+      {t:'Usar la voz de la aplicación', a:'salida', v:'voz', r:true}, {t:'Usar mi lector de pantalla', a:'salida', v:'lector', r:true}, {sep:true},
+      {t:'Voz de alta calidad (Piper)', a:'alternar', v:'piper', c:true}, {t:'Estado de la voz de alta calidad', a:'estadoPiper'}, {sep:true},
+      {t:'Hablar más rápido', a:'rapido'}, {t:'Hablar más lento', a:'lento'}, {t:'Cambiar de voz', a:'cambiarVoz'}, {t:'Probar la voz', a:'probarVoz'}, {sep:true},
+      {t:'Indicar el dedo y la fila', a:'alternar', v:'dedo', c:true}, {t:'Deletrear las palabras', a:'alternar', v:'deletrear', c:true},
+      {t:'Dictar palabra por palabra en oraciones', a:'alternar', v:'dictar', c:true}, {t:'Explicar cómo corregir los errores', a:'alternar', v:'ayudaDetallada', c:true},
+      {t:'Repetir cada letra escrita', a:'alternar', v:'eco', c:true}, {t:'Sonidos', a:'alternar', v:'sonidos', c:true} ]},
+  { id:'m-ver', titulo:'Ver', items:() => [
+      {t:'Tema claro', a:'tema', v:'claro', r:true}, {t:'Tema oscuro', a:'tema', v:'oscuro', r:true},
+      {t:'Amarillo sobre negro', a:'tema', v:'amarillo', r:true}, {t:'Blanco sobre azul', a:'tema', v:'azul', r:true}, {sep:true},
+      {t:'Aumentar el tamaño', a:'fsMas'}, {t:'Reducir el tamaño', a:'fsMenos'}, {t:'Tamaño normal', a:'fsNormal'}, {sep:true},
+      {t:'Mostrar el teclado en pantalla', a:'alternar', v:'tecladoVisible', c:true} ]},
+  { id:'m-teclado', titulo:'Teclado', items:() => [
+      {t:'Distribución latinoamericana', a:'dist', v:'latam', r:true}, {t:'Distribución española (España)', a:'dist', v:'es', r:true},
+      {t:'Detectar la distribución automáticamente', a:'alternar', v:'autodetectar', c:true}, {sep:true},
+      {t:'¿Dónde están la tilde y la arroba?', a:'dondeTilde'} ]},
+  { id:'m-ayuda', titulo:'Ayuda', items:() => [
+      {t:'Atajos de teclado', a:'ayuda', k:'F1'}, {t:'Uso con lector de pantalla', a:'ayudaLector'}, {t:'Acerca de Mecanovoz', a:'acerca'} ]}
+];
+const barra = document.getElementById('menubar');
+function construirMenu(){
+  barra.innerHTML = '';
+  MENUS.forEach((m, i) => {
+    const li = document.createElement('li'); li.setAttribute('role','none');
+    const b = document.createElement('button');
+    b.setAttribute('role','menuitem'); b.id = m.id; b.textContent = m.titulo;
+    b.setAttribute('aria-haspopup','true'); b.setAttribute('aria-expanded','false');
+    b.setAttribute('aria-controls', m.id + '-sub'); b.tabIndex = i === 0 ? 0 : -1;
+    const ul = document.createElement('ul');
+    ul.setAttribute('role','menu'); ul.id = m.id + '-sub'; ul.setAttribute('aria-labelledby', m.id); ul.hidden = true;
+    m.items().forEach(it => {
+      const li2 = document.createElement('li');
+      if(it.sep){ li2.setAttribute('role','separator'); ul.appendChild(li2); return; }
+      li2.setAttribute('role','none');
+      const bi = document.createElement('button');
+      bi.setAttribute('role', it.r ? 'menuitemradio' : it.c ? 'menuitemcheckbox' : 'menuitem');
+      bi.tabIndex = -1; bi.dataset.accion = it.a; if(it.v) bi.dataset.valor = it.v;
+      const s = document.createElement('span'); s.className = 'etq'; s.textContent = it.t; bi.appendChild(s);
+      if(it.k){ const k = document.createElement('kbd'); k.textContent = it.k; bi.appendChild(k); bi.setAttribute('aria-keyshortcuts', it.k); }
+      li2.appendChild(bi); ul.appendChild(li2);
+    });
+    li.appendChild(b); li.appendChild(ul); barra.appendChild(li);
+  });
+  sincronizarMenu();
+}
+function sincronizarMenu(){
+  barra.querySelectorAll('[role=menuitemradio],[role=menuitemcheckbox]').forEach(b => {
+    const a = b.dataset.accion, v = b.dataset.valor;
+    let on = false;
+    if(a === 'salida') on = config.salida === v;
+    else if(a === 'tema') on = config.tema === v;
+    else if(a === 'dist') on = config.distribucion === v;
+    else if(a === 'alternar') on = !!config[v];
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+}
+const tops = () => [...barra.querySelectorAll(':scope > li > [role=menuitem]')];
+const subDe = top => document.getElementById(top.getAttribute('aria-controls'));
+const itemsDe = menu => [...menu.querySelectorAll('[role^=menuitem]')];
+function cerrarMenus(excepto){ tops().forEach(t => { if(t === excepto) return; t.setAttribute('aria-expanded','false'); subDe(t).hidden = true; }); }
+function enfocarTop(i){ const ts = tops(); ts.forEach((t, j) => t.tabIndex = j === i ? 0 : -1); ts[i].focus(); }
+function abrirMenu(top, ultimo){
+  cerrarMenus(top);
+  const m = subDe(top); m.hidden = false; top.setAttribute('aria-expanded','true');
+  const its = itemsDe(m); const el = ultimo ? its[its.length - 1] : its[0];
+  if(el) el.focus();
+}
+barra.addEventListener('keydown', e => {
+  const el = e.target, ts = tops(), iTop = ts.indexOf(el);
+  if(iTop >= 0){
+    switch(e.key){
+      case 'ArrowRight': e.preventDefault(); enfocarTop((iTop + 1) % ts.length); break;
+      case 'ArrowLeft': e.preventDefault(); enfocarTop((iTop - 1 + ts.length) % ts.length); break;
+      case 'ArrowDown': case 'Enter': case ' ': e.preventDefault(); abrirMenu(el, false); break;
+      case 'ArrowUp': e.preventDefault(); abrirMenu(el, true); break;
+      case 'Home': e.preventDefault(); enfocarTop(0); break;
+      case 'End': e.preventDefault(); enfocarTop(ts.length - 1); break;
+      case 'Escape': e.preventDefault(); e.stopPropagation(); cerrarMenus(); salirDelMenu(); break;
+      case 'Tab': cerrarMenus(); break;
+    }
+    return;
+  }
+  const menu = el.closest('[role=menu]'); if(!menu) return;
+  const its = itemsDe(menu), i = its.indexOf(el);
+  const top = document.getElementById(menu.getAttribute('aria-labelledby')), it = ts.indexOf(top);
+  switch(e.key){
+    case 'ArrowDown': e.preventDefault(); its[(i + 1) % its.length].focus(); break;
+    case 'ArrowUp': e.preventDefault(); its[(i - 1 + its.length) % its.length].focus(); break;
+    case 'Home': e.preventDefault(); its[0].focus(); break;
+    case 'End': e.preventDefault(); its[its.length - 1].focus(); break;
+    case 'ArrowRight': { e.preventDefault(); const n = (it + 1) % ts.length; ts.forEach((t, j) => t.tabIndex = j === n ? 0 : -1); abrirMenu(ts[n], false); break; }
+    case 'ArrowLeft': { e.preventDefault(); const n = (it - 1 + ts.length) % ts.length; ts.forEach((t, j) => t.tabIndex = j === n ? 0 : -1); abrirMenu(ts[n], false); break; }
+    case 'Escape': e.preventDefault(); e.stopPropagation(); cerrarMenus(); enfocarTop(it); break;
+    case 'Enter': case ' ': e.preventDefault(); el.click(); break;
+    case 'Tab': cerrarMenus(); break;
+    default:
+      if(e.key.length === 1 && /\S/.test(e.key) && !e.ctrlKey && !e.altKey){
+        e.preventDefault();
+        const k = quitarTilde(e.key.toLowerCase());
+        for(let s = 1; s <= its.length; s++){
+          const c = its[(i + s) % its.length];
+          if(quitarTilde(c.textContent.trim().toLowerCase()).startsWith(k)){ c.focus(); break; }
+        }
+      }
+  }
+});
+barra.addEventListener('click', e => {
+  const b = e.target.closest('[role^=menuitem]'); if(!b) return;
+  if(tops().includes(b)){ if(b.getAttribute('aria-expanded') === 'true') cerrarMenus(); else abrirMenu(b, false); return; }
+  cerrarMenus();
+  ejecutar(b.dataset.accion, b.dataset.valor, true);
+});
+document.addEventListener('click', e => { if(!barra.contains(e.target)) cerrarMenus(); });
+barra.addEventListener('focusout', e => { if(!barra.contains(e.relatedTarget)) cerrarMenus(); });
+
+let ultimoFoco = null, prefijoFoco = '', focoSinInterrumpir = false;
+function irAlMenu(){
+  const a = document.activeElement;
+  if(a && !barra.contains(a)) ultimoFoco = a;
+  pausarReloj();
+  prefijoFoco = 'Barra de menús. ';
+  enfocarTop(0);
+}
+function visible(el){ return !!el && document.contains(el) && el.offsetParent !== null; }
+function restaurarFoco(){
+  focoSinInterrumpir = true;
+  if(visible(ultimoFoco)) ultimoFoco.focus();
+  else enfocarPantalla();
+  setTimeout(() => { focoSinInterrumpir = false; }, 50);
+}
+function salirDelMenu(){
+  if(visible(ultimoFoco)){
+    ultimoFoco.focus();
+    if(ultimoFoco.id === 'area') repetir();
+  } else enfocarPantalla();
+}
+
+// ---------- Lectura del foco con la voz propia ----------
+function etiquetaHablada(el){
+  let txt = el.getAttribute('aria-label') || (el.querySelector && el.querySelector('.etq') ? el.querySelector('.etq').textContent : el.textContent) || '';
+  txt = txt.trim().replace(/\s+/g, ' ');
+  const role = el.getAttribute('role');
+  if(role === 'menuitemradio' || role === 'menuitemcheckbox') txt += el.getAttribute('aria-checked') === 'true' ? ', marcado' : ', no marcado';
+  if(el.getAttribute('aria-haspopup')) txt += ', menú';
+  const at = el.getAttribute('aria-keyshortcuts'); if(at) txt += ', ' + at.replace(/^F(\d+)$/, 'efe $1');
+  if(el.tagName === 'TEXTAREA') txt += ', área de texto';
+  const cont = el.closest && el.closest('.lista,[role=menu]');
+  if(cont){
+    const its = [...cont.querySelectorAll('button')];
+    const i = its.indexOf(el); if(i >= 0) txt += ', ' + (i + 1) + ' de ' + its.length;
+  }
+  return txt;
+}
+document.addEventListener('focusin', e => {
+  const el = e.target;
+  const sinInt = focoSinInterrumpir;
+  const pref = prefijoFoco; prefijoFoco = '';
+  if(!iniciado || config.salida !== 'voz' || el.id === 'area') return;
+  const t = etiquetaHablada(el);
+  if(t) hablar(pref + t, {interrumpir:!sinInt});
+});
+
+// ---------- Pantallas ----------
+let pantalla = null;
+function mostrarPantalla(id){
+  ['inicio','lecciones','ejercicios','practica'].forEach(p => document.getElementById('p-' + p).hidden = p !== id);
+  pantalla = id;
+}
+function enfocarPantalla(){
+  if(pantalla === 'practica') document.getElementById('area').focus();
+  else { const l = document.querySelector('#p-' + pantalla + ' .lista button'); if(l) l.focus(); }
+}
+function enfocarConIntro(intro, el){
+  hablar(intro);
+  focoSinInterrumpir = true;
+  if(el) el.focus();
+  setTimeout(() => { focoSinInterrumpir = false; }, 50);
+}
+function siguientePendiente(){ return TODOS.find(e => !(progreso[e.id] && progreso[e.id].completado)) || null; }
+function descripcionPantalla(){
+  if(pantalla === 'inicio') return 'Inicio de Mecanovoz. Usa las flechas arriba y abajo para elegir una opción y Enter para activarla. Pulsa Escape para ir al menú, o F1 para escuchar los atajos.';
+  if(pantalla === 'lecciones') return 'Lista de lecciones. Elige una con las flechas y pulsa Enter.';
+  if(pantalla === 'ejercicios' && leccionVista) return 'Lección ' + leccionVista.num + ': ' + leccionVista.titulo + '. ' + leccionVista.desc + ' Elige un ejercicio con las flechas y pulsa Enter.';
+  return '';
+}
+function mostrarInicio(){
+  const p = siguientePendiente();
+  document.getElementById('b-continuar').textContent = p
+    ? 'Continuar el curso: lección ' + p.lec.num + ', ejercicio ' + p.num + ': ' + p.titulo
+    : 'Repasar el curso: ya completaste todos los ejercicios';
+  mostrarPantalla('inicio');
+  enfocarConIntro(descripcionPantalla(), document.getElementById('b-continuar'));
+}
+function mostrarLecciones(){
+  const cont = document.getElementById('lista-lecciones'); cont.innerHTML = '';
+  LECCIONES.forEach(l => {
+    const hechos = l.ejercicios.filter(e => progreso[e.id] && progreso[e.id].completado).length;
+    const b = document.createElement('button');
+    b.textContent = 'Lección ' + l.num + ': ' + l.titulo + '. ' + hechos + ' de ' + l.ejercicios.length + ' ejercicios completados.';
+    if(hechos === l.ejercicios.length) b.classList.add('hecho');
+    b.addEventListener('click', () => mostrarEjercicios(l.num));
+    cont.appendChild(b);
+  });
+  const v = document.createElement('button'); v.className = 'volver'; v.textContent = 'Volver al inicio';
+  v.addEventListener('click', mostrarInicio); cont.appendChild(v);
+  mostrarPantalla('lecciones');
+  enfocarConIntro(descripcionPantalla(), cont.querySelector('button'));
+}
+let leccionVista = null;
+function mostrarEjercicios(n){
+  const l = LECCIONES[n - 1]; leccionVista = l;
+  document.getElementById('ej-titulo').textContent = 'Lección ' + l.num + ': ' + l.titulo;
+  document.getElementById('ej-desc').textContent = l.desc;
+  const cont = document.getElementById('lista-ejercicios'); cont.innerHTML = '';
+  let primero = null;
+  l.ejercicios.forEach(e => {
+    const pr = progreso[e.id];
+    const b = document.createElement('button');
+    let t = 'Ejercicio ' + e.num + ': ' + e.titulo + '.';
+    if(pr && pr.completado){
+      b.classList.add('hecho');
+      t += ' Completado' + (pr.ppm ? ': ' + pr.ppm + ' pulsaciones por minuto, ' + pr.precision + ' por ciento de precisión.' : '.');
+    } else if(!primero) primero = b;
+    b.textContent = t;
+    b.addEventListener('click', () => cargarEjercicio(e));
+    cont.appendChild(b);
+  });
+  const v = document.createElement('button'); v.className = 'volver'; v.textContent = 'Volver a las lecciones';
+  v.addEventListener('click', mostrarLecciones); cont.appendChild(v);
+  mostrarPantalla('ejercicios');
+  enfocarConIntro(descripcionPantalla(), primero || cont.querySelector('button'));
+}
+document.querySelectorAll('.lista').forEach(cont => {
+  cont.addEventListener('keydown', e => {
+    const its = [...cont.querySelectorAll('button')], i = its.indexOf(e.target);
+    if(i < 0) return;
+    let n = null;
+    if(e.key === 'ArrowDown') n = (i + 1) % its.length;
+    else if(e.key === 'ArrowUp') n = (i - 1 + its.length) % its.length;
+    else if(e.key === 'Home') n = 0;
+    else if(e.key === 'End') n = its.length - 1;
+    if(n !== null){ e.preventDefault(); its[n].focus(); }
+  });
+});
+document.getElementById('lista-inicio').addEventListener('click', e => {
+  const b = e.target.closest('button[data-accion]'); if(b) ejecutar(b.dataset.accion);
+});
+
+// ---------- Teclado en pantalla ----------
+const FILAS_TECLADO = [
+  ['Backquote','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','Equal',['Backspace',2]],
+  [['Tab',1.5],'KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI','KeyO','KeyP','BracketLeft','BracketRight',['_vacia',1.5]],
+  [['CapsLock',1.8],'KeyA','KeyS','KeyD','KeyF','KeyG','KeyH','KeyJ','KeyK','KeyL','Semicolon','Quote','Backslash',['Enter',1.2]],
+  [['ShiftLeft',1.3],'IntlBackslash','KeyZ','KeyX','KeyC','KeyV','KeyB','KeyN','KeyM','Comma','Period','Slash',['ShiftRight',2.7]],
+  [['ControlLeft',1.3],['MetaLeft',1.2],['AltLeft',1.2],['Space',6.5],['AltRight',1.3],['ControlRight',1.3]]
+];
+const ETIQ = {Backspace:'Retroceso', Tab:'Tab', CapsLock:'Bloq Mayús', Enter:'Enter', ShiftLeft:'Shift', ShiftRight:'Shift',
+  ControlLeft:'Ctrl', ControlRight:'Ctrl', MetaLeft:'Win', AltLeft:'Alt', AltRight:'Alt Gr', Space:''};
+function construirTeclado(){
+  const cont = document.getElementById('teclado'); cont.innerHTML = '';
+  FILAS_TECLADO.forEach(fila => {
+    const f = document.createElement('div'); f.className = 'fila';
+    fila.forEach(k => {
+      const [code, w] = Array.isArray(k) ? k : [k, 1];
+      const d = document.createElement('div'); d.className = 'tecla'; d.style.flexGrow = w;
+      if(code === '_vacia'){ d.classList.add('vacia'); f.appendChild(d); return; }
+      d.dataset.code = code;
+      if(DEDO[code] != null) d.dataset.dedo = DEDO[code];
+      if(code === 'KeyF' || code === 'KeyJ') d.classList.add('guia');
+      if(ETIQ[code] != null){ d.textContent = ETIQ[code]; }
+      else {
+        const t = teclasDe(code) || [];
+        const sup = document.createElement('span'); sup.className = 'sup';
+        const inf = document.createElement('span');
+        if(/^Key/.test(code) || code === 'Semicolon'){ inf.textContent = (t[0] || '').toUpperCase(); if(t[2]) sup.textContent = t[2]; }
+        else { sup.textContent = (t[1] || '') + (t[2] ? ' ' + t[2] : ''); inf.textContent = t[0] || ''; }
+        d.appendChild(sup); d.appendChild(inf);
+      }
+      f.appendChild(d);
+    });
+    cont.appendChild(f);
+  });
+}
+function teclaEl(code){ return document.querySelector('#teclado .tecla[data-code="' + code + '"]'); }
+function destello(code, bien){
+  const el = teclaEl(code); if(!el) return;
+  const c = bien ? 'ok' : 'mal';
+  el.classList.add(c); setTimeout(() => el.classList.remove(c), 180);
+}
+function resaltar(){
+  document.querySelectorAll('#teclado .sig').forEach(el => el.classList.remove('sig'));
+  if(pantalla !== 'practica' || E.estado !== 'activo') return;
+  const marcar = c => { const el = teclaEl(c); if(el) el.classList.add('sig'); };
+  if(E.ej.tipo === 'buscar'){ if(E.pistaVisible) marcar(codigoObjetivo(E.objetivos[E.oi])); return; }
+  if(E.ej.tipo === 'explorar') return;
+  const ch = E.lineas[E.li][E.pos];
+  const pasos = MAPA[ch]; if(!pasos) return;
+  const p = pasos[E.deadPend && pasos.length > 1 ? 1 : 0];
+  marcar(p.code);
+  if(p.shift) marcar(shiftPara(p.code));
+  if(p.altgr) marcar('AltRight');
+}
+
+// ---------- Motor de ejercicios ----------
+const E = {
+  ej:null, estado:'nada', lineas:[], li:0, pos:0, errores:0, aciertos:0,
+  tiempo:0, segInicio:0, corriendo:false, deadPend:false, deadEsp:false,
+  errPorCar:{}, objetivos:[], oi:0, fallos:0, pistaVisible:false,
+  explorados:0, ultimaTecla:'', avisos:{}, consejo:'', shiftIzq:false, shiftDer:false
+};
+function iniciarReloj(){ if(!E.corriendo){ E.corriendo = true; E.segInicio = performance.now(); } }
+function pausarReloj(){ if(E.corriendo){ E.tiempo += performance.now() - E.segInicio; E.corriendo = false; } }
+function tiempoTotal(){ return E.tiempo + (E.corriendo ? performance.now() - E.segInicio : 0); }
+function textoTiempo(ms){
+  const s = Math.round(ms / 1000), m = Math.floor(s / 60), r = s % 60;
+  return (m ? m + (m === 1 ? ' minuto' : ' minutos') + (r ? ' y ' : '') : '') + (r || !m ? r + (r === 1 ? ' segundo' : ' segundos') : '');
+}
+function codigoObjetivo(o){
+  if(o.code === 'TILDE') return D().tilde;
+  if(o.code === 'ARROBA') return D().arroba;
+  return o.code;
+}
+function textoObjetivo(o){ return o.texto || nombreTecla(codigoObjetivo(o)); }
+function pistaObjetivo(o){
+  if(o.code === 'ARROBA') return 'La arroba está en ' + (config.distribucion === 'latam' ? 'la tecla cu' : 'la tecla del dos') + '. Para escribirla, ' + D().arrobaTexto + '.';
+  const c = codigoObjetivo(o);
+  return cap(nombreTecla(c)) + ': ' + ubicacion(c) + '.';
+}
+
+function cargarEjercicio(ej){
+  pausarReloj();
+  Object.assign(E, {ej, estado:'intro', li:0, pos:0, errores:0, aciertos:0, tiempo:0, corriendo:false,
+    deadPend:false, deadEsp:false, errPorCar:{}, oi:0, fallos:0, pistaVisible:false, explorados:0,
+    ultimaTecla:'', avisos:{}, consejo:''});
+  E.lineas = ej.lineas || [];
+  mostrarPantalla('practica');
+  const area = document.getElementById('area');
+  area.setAttribute('aria-label', 'Práctica: ' + ej.titulo);
+  render();
+  area.focus();
+  hablar(textoIntro());
+  precalentar();
+}
+function textoIntro(){
+  const ej = E.ej;
+  let t = (ej.lec.num ? 'Lección ' + ej.lec.num + ', ejercicio ' + ej.num + ': ' : '') + ej.titulo + '. ' + ej.instr;
+  if(ej.tilde) t += 'En tu teclado, la tecla de tilde está ' + D().vecinoTilde + ', y se pulsa con el meñique derecho. ';
+  return t + ' Pulsa Enter para comenzar.';
+}
+function comenzar(){
+  E.estado = 'activo';
+  if(E.ej.tipo === 'buscar') E.objetivos = E.ej.objetivos();
+  render();
+  anunciarActual(true);
+}
+function palabraEn(L, pos){
+  let s = pos;
+  if(L[pos] === ' ') s = pos + 1;
+  else while(s > 0 && L[s - 1] !== ' ') s--;
+  let f = L.indexOf(' ', s); if(f < 0) f = L.length;
+  return L.slice(s, f);
+}
+function promptTecla(c){
+  const n = nombreCar(c);
+  if(!config.dedo) return cap(n);
+  return cap(n) + '. ' + cap(pistaCorta(c));
+}
+// Dice lo que el estudiante debe hacer ahora
+function anunciarActual(inicioLinea){
+  const ej = E.ej;
+  let t = '';
+  if(ej.tipo === 'explorar') t = 'Pulsa cualquier tecla.';
+  else if(ej.tipo === 'buscar') t = 'Busca: ' + textoObjetivo(E.objetivos[E.oi]) + '.';
+  else {
+    const L = E.lineas[E.li];
+    if(ej.tipo === 'teclas') t = promptTecla(L[E.pos]);
+    else if(ej.tipo === 'palabras') t = hablarPalabra(palabraEn(L, E.pos));
+    else if(ej.tipo === 'oraciones'){
+      t = L;
+      if(!inicioLinea && E.pos > 0) t += ' Vas en: ' + describirPalabra(palabraEn(L, E.pos)) + '.';
+    }
+  }
+  if(E.consejo){ t = E.consejo + ' ' + t; E.consejo = ''; }
+  hablar(t);
+}
+function repetir(){
+  if(pantalla !== 'practica' || !E.ej){ hablar(descripcionPantalla()); return; }
+  if(E.estado === 'intro') hablar(textoIntro());
+  else if(E.estado === 'activo') anunciarActual(false);
+  else if(E.estado === 'fin') hablar(E.textoResultado);
+}
+function deletrearSigue(){
+  if(pantalla !== 'practica' || E.estado !== 'activo'){ repetir(); return; }
+  const ej = E.ej;
+  if(ej.tipo === 'explorar'){ hablar('Pulsa cualquier tecla para conocerla.'); return; }
+  if(ej.tipo === 'buscar'){ E.pistaVisible = true; render(); hablar(pistaObjetivo(E.objetivos[E.oi])); return; }
+  const L = E.lineas[E.li], c = L[E.pos];
+  if(c === ' '){ hablar('Ahora va un espacio: barra espaciadora, con el pulgar.'); return; }
+  let f = L.indexOf(' ', E.pos); if(f < 0) f = L.length;
+  const resto = L.slice(E.pos, f);
+  let t = resto.length > 1 ? 'Falta: ' + deletrear(resto) + '. ' : '';
+  if(E.deadPend) t += 'Ya pulsaste la tecla de tilde. Ahora ' + textoPaso(MAPA[c][1]) + '.';
+  else t += 'Ahora: ' + comoSeEscribe(c);
+  hablar(t);
+}
+function estadoEjercicio(){
+  if(pantalla !== 'practica' || !E.ej){ hablar(descripcionPantalla()); return; }
+  if(E.estado !== 'activo'){ repetir(); return; }
+  let t;
+  if(E.ej.tipo === 'buscar') t = 'Tecla ' + (E.oi + 1) + ' de ' + E.objetivos.length + '.';
+  else if(E.ej.tipo === 'explorar') t = 'Has explorado ' + E.explorados + ' teclas.';
+  else t = 'Línea ' + (E.li + 1) + ' de ' + E.lineas.length + '.';
+  t += ' Aciertos: ' + E.aciertos + '. Errores: ' + E.errores + '. Tiempo: ' + textoTiempo(tiempoTotal()) + '.';
+  hablar(t);
+}
+
+const MODIFICADORES = ['Shift','Control','Alt','AltGraph','Meta','OS','CapsLock','Fn','FnLock','Hyper','Super','NumLock','ScrollLock'];
+const NAVEGACION = ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'];
+const esMac = /Mac/.test(navigator.platform || '');
+const FIRMAS = {Backquote:{'º':'es','|':'latam'}, Equal:{'¡':'es','¿':'latam'}, Quote:{'Dead':'es','{':'latam'}, Backslash:{'ç':'es','}':'latam'}};
+function autodetectar(e){
+  if(!config.autodetectar || e.shiftKey || e.altKey || e.ctrlKey) return '';
+  const f = FIRMAS[e.code]; if(!f) return '';
+  const d = f[e.key];
+  if(d && d !== config.distribucion){
+    config.distribucion = d; aplicarConfig();
+    return 'Detecté un teclado con distribución ' + DIST[d].nombre + '. Ajusté las indicaciones.';
+  }
+  return '';
+}
+
+const area = document.getElementById('area');
+area.addEventListener('click', () => area.focus());
+area.addEventListener('blur', () => { pausarReloj(); E.shiftIzq = E.shiftDer = false; });
+area.addEventListener('keyup', e => {
+  if(e.code === 'ShiftLeft') E.shiftIzq = false;
+  if(e.code === 'ShiftRight') E.shiftDer = false;
+  if(e.key === 'CapsLock' && E.estado === 'activo'){
+    hablar(e.getModifierState('CapsLock') ? 'Bloqueo de mayúsculas activado.' : 'Bloqueo de mayúsculas desactivado.', {interrumpir: E.ej.tipo !== 'explorar'});
+  }
+});
+area.addEventListener('keydown', e => {
+  if(/^F\d+$/.test(e.key) || e.key === 'Escape') return;           // atajos: los maneja el documento
+  if(e.metaKey) return;
+  const altGr = e.ctrlKey && e.altKey;
+  if(!altGr && e.ctrlKey && e.key !== 'Control') return;             // Ctrl+... queda para el navegador
+  if(!altGr && e.altKey && !esMac && e.key !== 'Alt') return;
+  e.preventDefault();
+  if(e.code === 'ShiftLeft') E.shiftIzq = true;
+  if(e.code === 'ShiftRight') E.shiftDer = true;
+  const aviso = autodetectar(e);
+  if(E.estado === 'intro'){
+    if(e.key === 'Enter') comenzar();
+    else if(!MODIFICADORES.includes(e.key)) hablar('Pulsa Enter para comenzar. Pulsa F2 para repetir las instrucciones.');
+    return;
+  }
+  if(E.estado === 'fin'){ if(e.key === 'Enter') siguienteEjercicio(); return; }
+  if(E.estado !== 'activo' || e.repeat) return;
+  if(E.ej.tipo === 'explorar') teclaExplorar(e);
+  else if(E.ej.tipo === 'buscar') teclaBuscar(e);
+  else teclaTexto(e);
+  if(aviso) hablar(aviso, {interrumpir:false});
+});
+
+// Alt Gr en Windows envía primero un Control izquierdo falso
+let ctrlPend = null;
+function conAltGr(e, fn){
+  if(e.code === 'ControlLeft'){ clearTimeout(ctrlPend); ctrlPend = setTimeout(() => { ctrlPend = null; fn('ControlLeft'); }, 60); return; }
+  if(e.code === 'AltRight' && ctrlPend){ clearTimeout(ctrlPend); ctrlPend = null; }
+  fn(e.code);
+}
+function teclaExplorar(e){
+  iniciarReloj();
+  conAltGr(e, code => {
+    if(!code) return;
+    E.explorados++; E.aciertos++;
+    E.ultimaTecla = nombreTecla(code);
+    destello(code, true);
+    let t = describirTecla(code);
+    if(E.explorados === 15){
+      t += ' Muy bien. Cuando quieras, pulsa F8 para pasar al siguiente ejercicio.';
+      progreso[E.ej.id] = Object.assign({}, progreso[E.ej.id], {completado:true}); guardarProgreso();
+    }
+    hablar(t);
+    render();
+  });
+}
+function teclaBuscar(e){
+  const objetivo = E.objetivos[E.oi];
+  const meta = codigoObjetivo(objetivo);
+  const esMod = ['ShiftLeft','ShiftRight','ControlLeft','ControlRight','AltLeft','AltRight','MetaLeft','MetaRight'];
+  if(esMod.includes(e.code) && !esMod.includes(meta)) return;    // ignora modificadores si no se buscan
+  iniciarReloj();
+  conAltGr(e, code => {
+    if(code === meta){
+      E.aciertos++; destello(code, true); SON.bien();
+      E.oi++; E.fallos = 0; E.pistaVisible = false;
+      if(E.oi >= E.objetivos.length){ finEjercicio(); return; }
+      render();
+      hablar('Correcto. Busca: ' + textoObjetivo(E.objetivos[E.oi]) + '.');
+    } else {
+      E.errores++; E.fallos++; destello(code, false); SON.error();
+      const n = textoObjetivo(objetivo);
+      E.errPorCar[n] = (E.errPorCar[n] || 0) + 1;
+      let t = 'Esa es: ' + nombreTecla(code) + '. Busca: ' + n + '.';
+      if(E.fallos >= 2){ E.pistaVisible = true; t += ' Pista: ' + pistaObjetivo(objetivo); }
+      render();
+      hablar(t);
+    }
+  });
+}
+function teclaTexto(e){
+  const L = E.lineas[E.li];
+  const esperado = L[E.pos];
+  const pasos = MAPA[esperado];
+  if(MODIFICADORES.includes(e.key)) return;
+  iniciarReloj();
+  if(e.key === 'Dead'){
+    if(pasos && pasos.length > 1 && !E.deadPend && e.code === pasos[0].code && !!e.shiftKey === !!pasos[0].shift){
+      E.deadPend = true; E.deadEsp = false; SON.muerta(); destello(e.code, true); render(); return;
+    }
+    E.deadEsp = true; E.deadPend = false;
+    registrarError(e.code === D().tilde && e.shiftKey ? 'la diéresis' : 'la tecla de tilde', esperado, e);
+    return;
+  }
+  if(NAVEGACION.includes(e.key)){
+    if(!E.avisos.nav){ E.avisos.nav = true; hablar('Las flechas no se usan aquí. Pulsa F2 para repetir o F3 para deletrear lo que sigue.'); }
+    return;
+  }
+  if(e.key === 'Backspace'){
+    if(!E.avisos.borrar){ E.avisos.borrar = true; hablar('No hace falta borrar. Sigue con: ' + nombreCar(esperado) + '.'); }
+    return;
+  }
+  let k = e.key;
+  if(k === 'Enter') k = '\n';
+  else if(k === 'Spacebar') k = ' ';
+  if(k.length > 1 && k !== '\n'){
+    if([...k].length > 1 && !/^[A-Z][a-z]/.test(k)) k = [...k].pop();      // composición tras una tilde
+    else { registrarError(nombreTecla(e.code), esperado, e); return; }
+  }
+  if(E.deadEsp){
+    E.deadEsp = false;
+    if(quitarTilde(k) === esperado) k = esperado;    // perdona la tilde sobrante: ya se contó el error
+  }
+  const usoTilde = E.deadPend;
+  E.deadPend = false;
+  if(k === esperado){
+    acierto(e, k);
+  } else {
+    let tecleado = nombreCar(k);
+    if(!usoTilde && pasos && pasos.length > 1 && quitarTilde(esperado) === k) tecleado = '__falta_tilde';
+    registrarError(tecleado, esperado, e);
+  }
+}
+function acierto(e, k){
+  const ej = E.ej;
+  E.aciertos++; E.pos++;
+  destello(e.code, true);
+  if(ej.consejoShift && k !== k.toLowerCase() && !e.getModifierState('CapsLock') && !E.avisos.shift){
+    const usado = E.shiftIzq ? 'ShiftLeft' : E.shiftDer ? 'ShiftRight' : null;
+    const pasos = MAPA[k]; const p = pasos && pasos[pasos.length - 1];
+    if(usado && p && usado !== shiftPara(p.code)){
+      E.avisos.shift = true;
+      E.consejo = 'Bien. Un consejo: para las letras de la mano izquierda usa el Shift derecho, y para las de la mano derecha, el Shift izquierdo.';
+    }
+  }
+  if(ej.bloqMayus && k !== k.toLowerCase() && !e.getModifierState('CapsLock') && !E.avisos.caps){
+    E.avisos.caps = true;
+    E.consejo = 'Bien, pero en este ejercicio practica con el bloqueo de mayúsculas en lugar de Shift.';
+  }
+  const L = E.lineas[E.li];
+  if(E.pos >= L.length){ finLinea(); return; }
+  SON.tic();
+  render();
+  if(ej.tipo === 'teclas') anunciarActual(false);
+  else if(L[E.pos] === ' ' && L[E.pos - 1] !== ' '){
+    const sig = palabraEn(L, E.pos);
+    if(ej.tipo === 'palabras') hablar((E.consejo ? E.consejo + ' ' : '') + hablarPalabra(sig));
+    else if(config.dictar) hablar((E.consejo ? E.consejo + ' ' : '') + describirPalabra(sig));
+    else if(config.eco) hablar(nombreCar(k));
+    E.consejo = '';
+  } else if(config.eco) hablar(nombreCar(k));
+  else if(E.consejo){ hablar(E.consejo); E.consejo = ''; }
+}
+function registrarError(tecleado, esperado, e){
+  E.errores++;
+  E.errPorCar[esperado] = (E.errPorCar[esperado] || 0) + 1;
+  SON.error(); destello(e.code, false);
+  const caps = e.getModifierState && e.getModifierState('CapsLock');
+  let m;
+  if(tecleado === '__falta_tilde') m = 'Falta la tilde. ';
+  else if(tecleado === 'la tecla de tilde') m = 'Pulsaste la tecla de tilde, pero aquí no va. ';
+  else if(tecleado === 'la diéresis') m = 'Pulsaste la diéresis: Shift con la tecla de tilde. ';
+  else {
+    const k = e.key && e.key.length === 1 ? e.key : null;
+    if(k && k.toLowerCase() === esperado.toLowerCase() && k !== esperado){
+      m = esperado === esperado.toUpperCase() ? 'Debe ir en mayúscula. ' : (caps ? 'Tienes activado el bloqueo de mayúsculas. ' : 'Debe ir en minúscula. ');
+    } else m = 'Error. Pulsaste ' + tecleado + '. ';
+  }
+  m += config.ayudaDetallada ? comoSeEscribe(esperado) : 'Escribe ' + nombreCar(esperado) + '.';
+  render();
+  hablar(m);
+}
+function finLinea(){
+  E.li++; E.pos = 0;
+  if(E.li >= E.lineas.length){ finEjercicio(); return; }
+  SON.linea();
+  render();
+  setTimeout(() => { if(E.estado === 'activo') anunciarActual(true); }, 350);
+}
+function finEjercicio(){
+  pausarReloj();
+  E.estado = 'fin';
+  SON.fin();
+  const ms = Math.max(E.tiempo, 1000);
+  const ppm = Math.round(E.aciertos / (ms / 60000));
+  const prec = Math.round(100 * E.aciertos / Math.max(1, E.aciertos + E.errores));
+  const esTexto = !['buscar','explorar'].includes(E.ej.tipo);
+  const previo = progreso[E.ej.id] || {};
+  if(E.ej.id !== 'propio'){
+    progreso[E.ej.id] = {completado:true, ppm:Math.max(previo.ppm || 0, esTexto ? ppm : 0) || null, precision:Math.max(previo.precision || 0, prec)};
+    guardarProgreso();
+  }
+  const repaso = Object.entries(E.errPorCar).sort((a, b) => b[1] - a[1]).slice(0, 3)
+    .map(([c]) => c.length === 1 ? nombreCar(c) : c);
+  let val = prec >= 95 ? '¡Excelente!' : prec >= 85 ? 'Muy bien.' : 'Te recomiendo repetir este ejercicio para afianzarlo.';
+  let t = 'Ejercicio terminado. ' + val + ' Tiempo: ' + textoTiempo(ms) + '. ';
+  if(esTexto) t += ppm + ' pulsaciones por minuto. ';
+  t += 'Precisión: ' + prec + ' por ciento. Errores: ' + E.errores + '. ';
+  if(repaso.length) t += 'Conviene repasar: ' + repaso.join(', ') + '. ';
+  if(E.ej.bloqMayus) t += 'Recuerda desactivar el bloqueo de mayúsculas. ';
+  t += 'Pulsa Enter para seguir con el siguiente ejercicio, F4 para repetirlo, o Escape para ir al menú.';
+  E.textoResultado = t;
+  E.res = {ms, ppm, prec, esTexto, repaso, val};
+  render();
+  hablar(t);
+}
+function siguienteEjercicio(){
+  if(!E.ej || E.ej.id === 'propio'){ mostrarInicio(); return; }
+  const i = TODOS.indexOf(E.ej);
+  if(i >= TODOS.length - 1){ hablar('¡Felicidades! Terminaste todas las lecciones.'); mostrarInicio(); return; }
+  cargarEjercicio(TODOS[i + 1]);
+}
+function anteriorEjercicio(){
+  if(!E.ej || E.ej.id === 'propio') return;
+  const i = TODOS.indexOf(E.ej);
+  if(i > 0) cargarEjercicio(TODOS[i - 1]); else hablar('Este es el primer ejercicio.');
+}
+function continuarCurso(){ cargarEjercicio(siguientePendiente() || TODOS[0]); }
+
+// ---------- Dibujo de la práctica ----------
+function render(){
+  if(!E.ej) return;
+  const ej = E.ej;
+  document.getElementById('pr-titulo').textContent = (ej.lec.num ? 'Lección ' + ej.lec.num + ' · Ejercicio ' + ej.num + ': ' : '') + ej.titulo;
+  const obj = document.getElementById('pr-objetivo');
+  const info = document.getElementById('pr-info');
+  const pista = document.getElementById('pr-pista');
+  const res = document.getElementById('pr-resultado');
+  obj.innerHTML = ''; info.textContent = ''; pista.textContent = ''; res.hidden = true;
+  const grande = (t, chico) => {
+    const s = document.createElement('span'); s.className = 'grande'; s.textContent = t; obj.appendChild(s);
+    if(chico){ const c = document.createElement('span'); c.className = 'chico'; c.textContent = chico; obj.appendChild(c); }
+  };
+  if(E.estado === 'intro'){
+    grande('Pulsa Enter para comenzar', ej.instr);
+  } else if(E.estado === 'fin'){
+    grande('¡Ejercicio terminado!');
+    res.hidden = false; res.innerHTML = '';
+    const r = E.res;
+    const lineas = [r.val, 'Tiempo: ' + textoTiempo(r.ms)];
+    if(r.esTexto) lineas.push('Velocidad: ' + r.ppm + ' pulsaciones por minuto');
+    lineas.push('Precisión: ' + r.prec + ' %', 'Errores: ' + E.errores);
+    if(r.repaso.length) lineas.push('Conviene repasar: ' + r.repaso.join(', '));
+    lineas.push('Enter: siguiente ejercicio · F4: repetir · Escape: menú');
+    lineas.forEach(l => { const p = document.createElement('p'); p.textContent = l; res.appendChild(p); });
+  } else if(ej.tipo === 'explorar'){
+    grande(E.ultimaTecla ? cap(E.ultimaTecla) : 'Pulsa cualquier tecla');
+    info.textContent = 'Teclas exploradas: ' + E.explorados + ' · F8: siguiente ejercicio';
+  } else if(ej.tipo === 'buscar'){
+    const o = E.objetivos[E.oi];
+    grande('Busca: ' + textoObjetivo(o));
+    info.textContent = 'Tecla ' + (E.oi + 1) + ' de ' + E.objetivos.length + ' · Errores: ' + E.errores;
+    if(E.pistaVisible) pista.textContent = 'Pista: ' + pistaObjetivo(o);
+  } else {
+    const L = E.lineas[E.li];
+    const hecho = document.createElement('span'); hecho.className = 'c-hecho'; hecho.textContent = L.slice(0, E.pos);
+    const act = document.createElement('span'); act.className = 'c-actual';
+    const ch = L[E.pos];
+    act.textContent = ch === ' ' ? '\u00a0' : ch; if(ch === ' ') act.classList.add('c-esp');
+    const resto = document.createElement('span'); resto.textContent = L.slice(E.pos + 1);
+    obj.append(hecho, act, resto);
+    info.textContent = 'Línea ' + (E.li + 1) + ' de ' + E.lineas.length + ' · Aciertos: ' + E.aciertos + ' · Errores: ' + E.errores;
+    pista.textContent = 'Siguiente: ' + nombreCar(ch) + (E.deadPend ? ' (tilde ya pulsada)' : '') + ' — ' + pistaCorta(ch);
+  }
+  resaltar();
+}
+
+// ---------- Ayuda y diálogos ----------
+const AYUDAS = {
+  atajos:{ titulo:'Atajos de teclado', items:[
+    'Escape: ir al menú. En el menú, Escape te devuelve a donde estabas.',
+    'En el menú: flechas izquierda y derecha para cambiar de menú, flechas arriba y abajo para recorrer las opciones, Enter para elegir.',
+    'Enter: comenzar el ejercicio, o pasar al siguiente cuando termines.',
+    'F1: esta ayuda.', 'F2: repetir la instrucción, la palabra o la oración.',
+    'F3: deletrear lo que falta y explicar cómo se escribe la siguiente tecla.',
+    'F4: reiniciar el ejercicio.', 'F8: pasar al siguiente ejercicio.', 'F9: escuchar el estado del ejercicio.',
+    'En las listas: flechas arriba y abajo para elegir, Enter para entrar.' ]},
+  lector:{ titulo:'Uso con lector de pantalla', items:[
+    'Mecanovoz tiene su propia voz, así que no necesita lector de pantalla. Si prefieres usar tu lector, elige en el menú Voz la opción Usar mi lector de pantalla.',
+    'Para que NVDA calle solo mientras usas la voz de la aplicación, instala el complemento Mecanovoz para NVDA. Con el complemento, NVDA vuelve a hablar al cambiar de ventana o cerrar la aplicación. Si necesitas que NVDA hable dentro de la aplicación, pulsa NVDA más S.',
+    'Con NVDA: al entrar al área de práctica, NVDA pasa solo al modo foco. Para no escuchar cada letra dos veces, desactiva el eco de caracteres con NVDA más 2.',
+    'Con JAWS: si las teclas no llegan a la práctica, activa el modo formularios con Enter sobre el área de práctica. Puedes desactivar el eco de teclado en la configuración rápida de JAWS.',
+    'Con VoiceOver en Mac: desactiva la navegación rápida pulsando a la vez flecha izquierda y flecha derecha. En Mac, la tecla Opción cumple la función de Alt Gr.',
+    'Mecanovoz usa una voz de alta calidad llamada Piper. La primera vez se descarga de internet, unos 60 a 110 megas, y queda guardada en el navegador. Mientras se descarga, o si no hay internet, se usa la voz de la computadora. Puedes desactivarla en el menú Voz.',
+    'Si la voz propia no se escucha, revisa que tu sistema tenga voces en español instaladas y prueba otra voz desde el menú Voz.' ]},
+  acerca:{ titulo:'Acerca de Mecanovoz', items:[
+    'Mecanovoz, versión de prueba 0.1.',
+    'Aplicación gratuita para aprender mecanografía, pensada para personas con discapacidad visual y para los estudiantes de computación de CERCIL.',
+    'Funciona en el navegador, con voz propia o con cualquier lector de pantalla. Tu progreso se guarda en este navegador.' ]}
+};
+const dlgAyuda = document.getElementById('dlg-ayuda');
+function abrirAyuda(cual){
+  const a = AYUDAS[cual];
+  const a0 = document.activeElement; if(a0 && a0 !== document.body && !barra.contains(a0) && !dlgAyuda.contains(a0)) ultimoFoco = a0;
+  pausarReloj();
+  document.getElementById('dlg-ayuda-t').textContent = a.titulo;
+  const c = document.getElementById('dlg-ayuda-c'); c.innerHTML = '';
+  const ul = document.createElement('ul');
+  a.items.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+  c.appendChild(ul);
+  if(!dlgAyuda.open) dlgAyuda.showModal();
+  hablar(a.titulo + '. ' + a.items.join(' ') + ' Pulsa Escape o Enter para cerrar.');
+  focoSinInterrumpir = true;
+  document.getElementById('dlg-ayuda-cerrar').focus();
+  setTimeout(() => { focoSinInterrumpir = false; }, 50);
+}
+document.getElementById('dlg-ayuda-cerrar').addEventListener('click', () => dlgAyuda.close());
+dlgAyuda.addEventListener('close', () => { Voz.callar(); restaurarFoco(); });
+
+const dlgTexto = document.getElementById('dlg-texto');
+function abrirTextoPropio(){
+  const a0 = document.activeElement; if(a0 && a0 !== document.body && !barra.contains(a0)) ultimoFoco = a0;
+  document.getElementById('txt-propio').value = '';
+  dlgTexto.showModal();
+  hablar('Practicar con mi propio texto. Escribe o pega un texto, y luego pulsa Control más Enter para practicarlo. Pulsa Escape para cancelar.');
+  focoSinInterrumpir = true;
+  document.getElementById('txt-propio').focus();
+  setTimeout(() => { focoSinInterrumpir = false; }, 50);
+}
+function normalizarTexto(t){
+  t = t.replace(/[“”«»]/g, '"').replace(/[‘’]/g, "'").replace(/[–—]/g, '-').replace(/…/g, '...').replace(/\s+/g, ' ').trim();
+  let r = '', quitados = 0;
+  for(const ch of t){ if(MAPA[ch]) r += ch; else quitados++; }
+  return {texto:r.replace(/ +/g, ' ').replace(/ +([.,;:!?)])/g, '$1').trim(), quitados};
+}
+function practicarTexto(){
+  const {texto, quitados} = normalizarTexto(document.getElementById('txt-propio').value);
+  if(!texto){ hablar('El texto está vacío. Escribe o pega un texto.'); return; }
+  dlgTexto.close();
+  const ej = {id:'propio', num:1, titulo:'Mi propio texto', tipo:'oraciones', lineas:dividirOraciones(texto),
+    lec:{num:0, titulo:'Práctica libre'},
+    instr:'Escribe tu texto oración por oración.' + (quitados ? ' Quité ' + quitados + (quitados === 1 ? ' carácter que no se puede' : ' caracteres que no se pueden') + ' escribir con el teclado.' : '')};
+  cargarEjercicio(ej);
+}
+document.getElementById('b-texto-ok').addEventListener('click', practicarTexto);
+document.getElementById('b-texto-no').addEventListener('click', () => dlgTexto.close());
+document.getElementById('txt-propio').addEventListener('keydown', e => { if(e.key === 'Enter' && e.ctrlKey){ e.preventDefault(); practicarTexto(); } });
+dlgTexto.addEventListener('close', () => { if(pantalla !== 'practica' || !E.ej || E.ej.id !== 'propio') restaurarFoco(); });
+
+// ---------- Configuración visual ----------
+function aplicarConfig(guardar){
+  document.documentElement.dataset.tema = config.tema;
+  document.documentElement.style.setProperty('--fs', config.fs);
+  document.body.classList.toggle('oculto-teclado', !config.tecladoVisible);
+  construirMapa();
+  construirTeclado();
+  sincronizarMenu();
+  if(E.ej && pantalla === 'practica') render();
+  if(guardar !== false) guardarConfig();
+  actualizarTitulo();
+}
+// El título avisa al complemento de NVDA si debe silenciarse (solo con la voz propia)
+function actualizarTitulo(){
+  if(typeof etapa === 'undefined' || etapa !== 'app') return;
+  const voz = config.salida === 'voz';
+  document.title = voz ? 'Mecanovoz' : 'Mecanovoz, modo lector de pantalla';
+  const app = document.getElementById('app');
+  if(voz) app.setAttribute('role','application'); else app.removeAttribute('role');
+}
+
+// ---------- Acciones ----------
+let confirmarBorrado = 0;
+function ejecutar(acc, valor, desdeMenu){
+  const volver = () => { if(desdeMenu) restaurarFoco(); };
+  switch(acc){
+    case 'menu': irAlMenu(); break;
+    case 'inicio': mostrarInicio(); break;
+    case 'lecciones': mostrarLecciones(); break;
+    case 'leccion': mostrarEjercicios(+valor); break;
+    case 'continuar': continuarCurso(); break;
+    case 'textoPropio': abrirTextoPropio(); break;
+    case 'borrarProgreso':
+      if(Date.now() - confirmarBorrado < 8000){ progreso = {}; guardarProgreso(); confirmarBorrado = 0; hablar('Progreso borrado.'); }
+      else { confirmarBorrado = Date.now(); hablar('¿Seguro que quieres borrar tu progreso? Para confirmar, vuelve a elegir esta opción.'); }
+      volver(); break;
+    case 'comenzar':
+      if(E.ej){
+        if(pantalla !== 'practica'){ mostrarPantalla('practica'); render(); }
+        area.focus();
+        if(E.estado === 'intro') comenzar(); else repetir();
+      } else continuarCurso();
+      break;
+    case 'repetir': volver(); repetir(); break;
+    case 'deletrear': volver(); deletrearSigue(); break;
+    case 'reiniciar': if(E.ej) cargarEjercicio(E.ej); else volver(); break;
+    case 'siguiente': if(E.ej) siguienteEjercicio(); else continuarCurso(); break;
+    case 'anterior': if(E.ej) anteriorEjercicio(); else volver(); break;
+    case 'estado': volver(); estadoEjercicio(); break;
+    case 'salida':
+      config.salida = valor; aplicarConfig();
+      if(valor === 'lector') Voz.callar(); else iniciarPiper();
+      volver();
+      hablar(valor === 'lector' ? 'Ahora los mensajes los leerá tu lector de pantalla.' : 'Ahora usaré la voz de la aplicación.', {interrumpir:false});
+      break;
+    case 'rapido': case 'lento':
+      config.velocidad = Math.round(Math.min(2.5, Math.max(0.5, config.velocidad + (acc === 'rapido' ? 0.1 : -0.1))) * 10) / 10;
+      aplicarConfig(); volver();
+      hablar('Velocidad ' + String(config.velocidad).replace('.', ','), {interrumpir:false}); break;
+    case 'cambiarVoz':
+      Voz.cargar(); volver();
+      if(!Voz.lista.length){ hablar('No encontré voces en español en este equipo. Se usará la voz predeterminada.', {interrumpir:false}); break; }
+      { const i = Voz.lista.indexOf(Voz.actual); Voz.actual = Voz.lista[(i + 1) % Voz.lista.length]; config.vozURI = Voz.actual.voiceURI; guardarConfig();
+        hablar('Voz ' + ((i + 1) % Voz.lista.length + 1) + ' de ' + Voz.lista.length + ': ' + Voz.actual.name + '.', {interrumpir:false}); }
+      break;
+    case 'estadoPiper': volver(); hablar(textoEstadoPiper(), {interrumpir:false}); break;
+    case 'probarVoz': volver(); hablar('Hola. Así suena la voz de Mecanovoz. Vamos a escribir: efe, jota.', {interrumpir:false}); break;
+    case 'alternar': {
+      config[valor] = !config[valor]; aplicarConfig(); volver();
+      const nombres = {dedo:'Indicar el dedo y la fila', deletrear:'Deletrear las palabras', dictar:'Dictar palabra por palabra',
+        ayudaDetallada:'Explicar cómo corregir los errores', eco:'Repetir cada letra escrita', sonidos:'Sonidos',
+        tecladoVisible:'Teclado en pantalla', autodetectar:'Detectar la distribución', piper:'Voz de alta calidad'};
+      if(valor === 'piper'){ if(config.piper) iniciarPiper(); else callarPiper(); }
+      hablar(nombres[valor] + (config[valor] ? ': activado.' : ': desactivado.'), {interrumpir:false});
+      break; }
+    case 'tema': {
+      config.tema = valor; aplicarConfig(); volver();
+      const n = {claro:'claro', oscuro:'oscuro', amarillo:'amarillo sobre negro', azul:'blanco sobre azul'};
+      hablar('Tema ' + n[valor] + '.', {interrumpir:false}); break; }
+    case 'fsMas': case 'fsMenos': case 'fsNormal':
+      config.fs = acc === 'fsNormal' ? 1 : Math.min(3, Math.max(0.75, config.fs + (acc === 'fsMas' ? 0.25 : -0.25)));
+      aplicarConfig(); volver();
+      hablar('Tamaño ' + Math.round(config.fs * 100) + ' por ciento.', {interrumpir:false}); break;
+    case 'dist':
+      config.distribucion = valor; aplicarConfig(); volver();
+      hablar('Distribución ' + DIST[valor].nombre + '. La tilde está ' + D().vecinoTilde + '.', {interrumpir:false}); break;
+    case 'dondeTilde':
+      volver();
+      hablar('Con la distribución ' + D().nombre + ', la tecla de tilde está ' + D().vecinoTilde + '. Para la arroba, ' + D().arrobaTexto + '. Si tu teclado es distinto, cambia la distribución en este menú.', {interrumpir:false});
+      break;
+    case 'ayuda': abrirAyuda('atajos'); break;
+    case 'ayudaLector': abrirAyuda('lector'); break;
+    case 'acerca': abrirAyuda('acerca'); break;
+  }
+}
+
+// ---------- Teclas globales ----------
+const ATAJOS = {F1:'ayuda', F2:'repetir', F3:'deletrear', F4:'reiniciar', F8:'siguiente', F9:'estado', F10:'menu'};
+let iniciado = false, etapa = 'portada';
+document.addEventListener('keydown', e => {
+  if(etapa === 'portada'){ if(!/^(Tab|Shift|Control|Alt|Meta)$/.test(e.key)){ e.preventDefault(); empezar(); } return; }
+  if(etapa === 'modo'){
+    if(e.key === 'Tab') return;
+    e.preventDefault();
+    if(e.key === 'Enter') elegirModo('voz');
+    else if(e.key.toLowerCase() === 'l') elegirModo('lector');
+    return;
+  }
+  if(document.querySelector('dialog[open]')) return;
+  if(ATAJOS[e.key]){ e.preventDefault(); ejecutar(ATAJOS[e.key]); return; }
+  if(e.key === 'Escape'){ e.preventDefault(); if(!barra.contains(document.activeElement)) irAlMenu(); }
+});
+
+// ---------- Arranque ----------
+function desbloquearAudio(){
+  try{ actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if(actx.state === 'suspended') actx.resume(); }catch(e){}
+  if(hayVoz){ try{ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }catch(e){} }
+}
+function empezar(){
+  if(etapa !== 'portada') return;
+  desbloquearAudio();
+  if(primeraVez){
+    etapa = 'modo';
+    document.getElementById('ov-inicio').hidden = true;
+    document.getElementById('ov-modo').hidden = false;
+    const t = 'Bienvenida a Mecanovoz. ¿Usas lector de pantalla? Si usas lector de pantalla, pulsa la letra ele. Si no, pulsa Enter para usar la voz de la aplicación.';
+    Voz.hablar(t, true); anunciar(t, true);
+    document.getElementById('b-modo-lector').focus();
+  } else abrirApp();
+}
+function elegirModo(m){
+  config.salida = m; guardarConfig(); sincronizarMenu();
+  if(m === 'lector') Voz.callar();
+  abrirApp();
+}
+function abrirApp(){
+  etapa = 'app'; iniciado = true;
+  document.getElementById('overlay').hidden = true;
+  document.getElementById('app').inert = false;
+  actualizarTitulo();
+  mostrarInicio();
+  if(config.salida === 'voz') iniciarPiper();
+}
+document.getElementById('b-empezar').addEventListener('click', empezar);
+document.getElementById('b-modo-lector').addEventListener('click', () => elegirModo('lector'));
+document.getElementById('b-modo-voz').addEventListener('click', () => elegirModo('voz'));
+
+construirMenu();
+aplicarConfig(false);
+document.getElementById('app').inert = true;
+</script>
+</body>
+</html>
