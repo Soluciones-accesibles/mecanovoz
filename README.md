@@ -7,7 +7,7 @@ Aplicación web gratuita para aprender mecanografía, pensada para personas con 
 - Barra de menús y atajos simples: Escape (menú), F1 (ayuda), F2 (repetir), F3 (deletrear), F4 (reiniciar), F8 (siguiente), F9 (estado).
 - Temas de alto contraste y ampliación para baja visión.
 - Teclado latinoamericano o español, con detección automática.
-- Nueve lecciones: reconocimiento del teclado, teclas guía, filas central, superior e inferior, tildes, mayúsculas, números y signos, oraciones y textos.
+- Diez lecciones: reconocimiento del teclado, teclas guía, fila central, filas central y superior, las tres filas, tildes, mayúsculas, números y signos, oraciones y textos.
 
 ## Complemento para NVDA
 
