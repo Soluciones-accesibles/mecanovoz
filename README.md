@@ -2,6 +2,8 @@
 
 Aplicación web gratuita para aprender mecanografía, pensada para personas con discapacidad visual y para los estudiantes de computación de CERCIL.
 
+Abrir Mecanovoz: https://soluciones-accesibles.github.io/mecanovoz/
+
 - Voz propia: usa la voz de alta calidad Piper (es_MX-claude-high), que se descarga la primera vez y queda guardada en el navegador. Si no está disponible, usa la voz de la computadora.
 - Funciona también con lectores de pantalla (NVDA, JAWS, VoiceOver).
 - Barra de menús y atajos simples: Escape (menú), F1 (ayuda), F2 (repetir), F3 (deletrear), F4 (reiniciar), F8 (siguiente), F9 (estado).
